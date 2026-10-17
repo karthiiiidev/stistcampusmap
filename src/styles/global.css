@@ -156,26 +156,29 @@ input {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  /* Strong shadow so pin is legible over both dark map and satellite imagery */
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255,255,255,0.12);
   transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .campus-pin.outdoor {
   width: 28px;
   height: 28px;
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0,0,0,0.2);
 }
 
 .campus-pin:hover {
   transform: rotate(-45deg) scale(1.15);
   border-color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(255,255,255,0.25);
 }
 
 .campus-pin.selected {
   transform: rotate(-45deg) scale(1.25);
   background-color: var(--color-accent-primary);
   border-color: #ffffff;
-  box-shadow: 0 0 0 4px rgba(124, 92, 252, 0.35), 0 8px 24px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 0 4px rgba(124, 92, 252, 0.35), 0 8px 24px rgba(0, 0, 0, 0.7);
   z-index: 1050;
 }
 

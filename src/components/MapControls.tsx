@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass, Crosshair, Layers, Loader2 } from 'lucide-react';
+import { Compass, Crosshair, Satellite, Moon, Loader2 } from 'lucide-react';
 import { MapLayerType } from '../types/campus';
 
 interface MapControlsProps {
@@ -8,7 +8,7 @@ interface MapControlsProps {
   isLocating: boolean;
   isGpsWatching: boolean;
   activeLayer: MapLayerType;
-  onToggleLayer: () => void;
+  onSetLayer: (layer: MapLayerType) => void;
 }
 
 export const MapControls: React.FC<MapControlsProps> = ({
@@ -17,7 +17,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
   isLocating,
   isGpsWatching,
   activeLayer,
-  onToggleLayer,
+  onSetLayer,
 }) => {
   return (
     <div className="map-controls-group" role="toolbar" aria-label="Map navigation controls">
@@ -50,17 +50,38 @@ export const MapControls: React.FC<MapControlsProps> = ({
         )}
       </button>
 
-      {/* Layer Toggle: Dark Graphite <-> Satellite */}
-      <button
-        type="button"
-        className={`map-control-btn ${activeLayer === 'satellite' ? 'active' : ''}`}
-        onClick={onToggleLayer}
-        title={activeLayer === 'satellite' ? 'Switch to Dark Map' : 'Switch to Satellite Imagery'}
-        aria-label="Toggle satellite and dark map layers"
-        id="btn-toggle-layer"
+      {/* Layer Switcher: Satellite | Dark */}
+      <div
+        className="layer-switcher"
+        role="group"
+        aria-label="Map layer selector"
+        id="layer-switcher"
       >
-        <Layers size={20} />
-      </button>
+        <button
+          type="button"
+          className={`layer-btn ${activeLayer === 'satellite' ? 'active' : ''}`}
+          onClick={() => onSetLayer('satellite')}
+          title="Satellite Imagery"
+          aria-label="Switch to satellite imagery"
+          aria-pressed={activeLayer === 'satellite'}
+          id="btn-layer-satellite"
+        >
+          <Satellite size={15} />
+          <span>Satellite</span>
+        </button>
+        <button
+          type="button"
+          className={`layer-btn ${activeLayer === 'dark' ? 'active' : ''}`}
+          onClick={() => onSetLayer('dark')}
+          title="Dark Map"
+          aria-label="Switch to dark map"
+          aria-pressed={activeLayer === 'dark'}
+          id="btn-layer-dark"
+        >
+          <Moon size={15} />
+          <span>Dark</span>
+        </button>
+      </div>
     </div>
   );
 };

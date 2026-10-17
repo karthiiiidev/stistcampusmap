@@ -57,6 +57,59 @@
   box-shadow: 0 0 6px #38bdf8;
 }
 
+/* Layer Switcher Panel */
+.layer-switcher {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--color-border-medium);
+  box-shadow: var(--shadow-md);
+  background-color: var(--color-bg-surface-elevated);
+}
+
+.layer-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 54px;
+  height: 52px;
+  background-color: transparent;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family-display);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.layer-btn:not(:last-child) {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.layer-btn:hover {
+  background-color: var(--color-bg-surface-hover);
+  color: var(--color-text-primary);
+}
+
+.layer-btn:active {
+  transform: scale(0.95);
+}
+
+.layer-btn.active {
+  background-color: var(--color-accent-primary);
+  color: #ffffff;
+}
+
+.layer-btn.active:hover {
+  background-color: var(--color-accent-hover);
+}
+
 /* Route Navigation Floating Card */
 .route-nav-card {
   position: absolute;

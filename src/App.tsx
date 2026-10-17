@@ -37,7 +37,7 @@ export const App: React.FC = () => {
 
   // Active selections
   const [selectedItem, setSelectedItem] = useState<Building | Destination | null>(null);
-  const [activeLayer, setActiveLayer] = useState<MapLayerType>('dark');
+  const [activeLayer, setActiveLayer] = useState<MapLayerType>('satellite');
   const [navigationResult, setNavigationResult] = useState<NavigationResult | null>(null);
 
   // Map centering triggers
@@ -193,9 +193,9 @@ export const App: React.FC = () => {
     }
   }, [navigationResult, handleStartNavigation]);
 
-  // Layer toggle: Dark <-> Satellite
-  const handleToggleLayer = useCallback(() => {
-    setActiveLayer((prev) => (prev === 'dark' ? 'satellite' : 'dark'));
+  // Layer switcher: set specific layer
+  const handleSetLayer = useCallback((layer: MapLayerType) => {
+    setActiveLayer(layer);
   }, []);
 
   // Selecting a new destination while route is open updates target
@@ -273,7 +273,7 @@ export const App: React.FC = () => {
         isLocating={isLocating}
         isGpsWatching={userLocation.isWatching}
         activeLayer={activeLayer}
-        onToggleLayer={handleToggleLayer}
+        onSetLayer={handleSetLayer}
       />
     </div>
   );

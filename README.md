@@ -41,6 +41,8 @@ A modern, high-precision geospatial campus navigation web application built for 
 
 ```
 STIST CAMPUS MAP/
+├── .env                           # Local CARTO API Key configuration
+├── .env.example                   # Environment template
 ├── index.html                     # HTML5 shell with viewport-fit=cover & typography
 ├── package.json                   # Dependencies (React 18, Vite 6, Leaflet, Lucide React)
 ├── vite.config.ts                 # Vite bundler configuration
@@ -51,35 +53,34 @@ STIST CAMPUS MAP/
 └── src/
     ├── main.tsx                   # Application entry point
     ├── App.tsx                    # Master coordinator & state management
+    ├── vite-env.d.ts              # Vite client types & ImportMetaEnv
+    ├── config/
+    │   └── map.ts                 # CARTO API key & Dark Matter tile URL configuration
     ├── types/
     │   └── campus.ts              # TypeScript interfaces for buildings, destinations, graph
     ├── data/
     │   ├── buildings.ts           # Verified & pending campus buildings
     │   ├── destinations.ts        # Verified outdoor POIs & parent-linked indoor rooms
-    │   ├── walkingPaths.ts        # 13 Surveyed waypoints & edge configuration
+    │   ├── walkingPaths.ts        # 13 Surveyed waypoints & verified edge graph
     │   └── campusBoundary.ts      # Configurable GeoJSON campus boundary polygon
     ├── utils/
     │   ├── distance.ts            # Haversine distance, walking time, and node snapping
     │   └── routing.ts             # Dijkstra / A* graph solver & parent building resolution
     ├── hooks/
-    │   └── useGeolocation.ts      # Browser GPS watcher hook with throttled updates
+    │   └── useGeolocation.ts      # Native browser GPS watcher hook
     ├── styles/
     │   ├── tokens.css             # Centralized design tokens (colors, typography, radii, z-index)
     │   ├── global.css             # CSS reset, dark graphite theme & Leaflet marker styling
     │   ├── map.css                # Fullscreen map container & status notifications
-    │   ├── search.css             # Search bar, category chips & autocomplete dropdown
+    │   ├── search.css             # Floating search bar & autocomplete dropdown
     │   ├── sheet.css              # Mobile bottom sheet & desktop sidebar
-    │   ├── controls.css           # Floating map controls & navigation route card
-    │   └── modal.css              # Campus reference board & graph inspector modals
+    │   └── controls.css           # Floating map controls & navigation route card
     └── components/
-        ├── MapView.tsx            # Leaflet map container with custom SVG divIcons & polylines
-        ├── SearchBar.tsx          # Autocomplete search with aliases & keyboard navigation
-        ├── CategoryFilter.tsx     # Horizontal category filter chips
-        ├── DestinationSheet.tsx   # Details panel with verification badge & room listings
-        ├── MapControls.tsx        # Recenter, GPS toggle, layer switcher, modal triggers
-        ├── NavigationRouteCard.tsx# Active navigation route card & status notices
-        ├── ReferenceBoardModal.tsx# Reference campus illustration viewer
-        └── GraphInspectorModal.tsx# Waypoint table & survey verification engine
+        ├── MapView.tsx            # Leaflet map container with authenticated CARTO tiles
+        ├── SearchBar.tsx          # Clean autocomplete search with aliases
+        ├── DestinationSheet.tsx   # Details panel with room listings & Directions button
+        ├── MapControls.tsx        # Recenter, GPS toggle, and layer switch
+        └── NavigationRouteCard.tsx# Active navigation route card & fallback options
 ```
 
 ---

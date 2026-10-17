@@ -8,6 +8,7 @@ import {
   NavigationResult,
   MapLayerType,
 } from '../types/campus';
+import { getCartoDarkTileUrl } from '../config/map';
 
 interface MapViewProps {
   buildings: Building[];
@@ -113,8 +114,7 @@ export const MapView: React.FC<MapViewProps> = ({
       attribution =
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
     } else {
-      url =
-        'https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png';
+      url = getCartoDarkTileUrl();
       attribution =
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
     }

@@ -1,0 +1,287 @@
+@import './tokens.css';
+
+/* Modern Box Sizing & Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--color-bg-base);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-primary);
+  font-size: 16px;
+  line-height: var(--line-height-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* Base interactive elements enable user selection where appropriate */
+input, textarea, [contenteditable="true"] {
+  user-select: text;
+}
+
+/* Clean Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-medium);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* Focus Visible Rings for Keyboard Accessibility */
+:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+input {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+
+/* Reduced Motion Preference Support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Leaflet Container Custom Styling for Dark Graphite Aesthetics */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  background-color: #0b0c0e !important;
+  font-family: var(--font-family-primary) !important;
+}
+
+/* Hide default leaflet zoom controls to replace with our custom accessible touch controls */
+.leaflet-control-zoom {
+  display: none !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(15, 16, 19, 0.8) !important;
+  color: var(--color-text-subtle) !important;
+  font-size: 10px !important;
+  padding: 2px 6px !important;
+  border-radius: var(--radius-xs) !important;
+  backdrop-filter: blur(4px);
+  margin: 4px !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--color-text-muted) !important;
+  text-decoration: none;
+}
+
+.leaflet-control-attribution a:hover {
+  color: var(--color-accent-primary) !important;
+}
+
+/* Custom Marker Styling */
+.campus-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+}
+
+.campus-marker:hover {
+  transform: scale(1.12);
+  z-index: 1000 !important;
+}
+
+.campus-marker-pin {
+  width: 34px;
+  height: 34px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  transition: all var(--transition-fast);
+}
+
+.campus-marker-pin.building {
+  background: linear-gradient(135deg, #7c5cfc, #5b3bd6);
+}
+
+.campus-marker-pin.admin {
+  background: linear-gradient(135deg, #6366f1, #4338ca);
+}
+
+.campus-marker-pin.department {
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+}
+
+.campus-marker-pin.facility {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+.campus-marker-pin.amenity {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.campus-marker-pin.sports {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.campus-marker-pin.parking {
+  background: linear-gradient(135deg, #64748b, #475569);
+}
+
+.campus-marker-pin.landmark {
+  background: linear-gradient(135deg, #06b6d4, #0891b2);
+}
+
+.campus-marker-pin.gate {
+  background: linear-gradient(135deg, #ec4899, #be185d);
+}
+
+.campus-marker-pin.selected {
+  transform: rotate(-45deg) scale(1.25);
+  border-color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(124, 92, 252, 0.4), 0 8px 24px rgba(0, 0, 0, 0.6);
+  z-index: 1050;
+}
+
+.campus-marker-icon {
+  transform: rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+/* User Live Location Marker Pulse */
+.user-location-marker {
+  position: relative;
+  width: 22px;
+  height: 22px;
+}
+
+.user-location-dot {
+  width: 14px;
+  height: 14px;
+  background-color: #38bdf8;
+  border: 2.5px solid #ffffff;
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+  z-index: 2;
+}
+
+.user-location-pulse {
+  width: 28px;
+  height: 28px;
+  background-color: rgba(56, 189, 248, 0.35);
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  z-index: 1;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0.9;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.8);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* Node markers for walking graph inspector */
+.graph-node-marker {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1e2129;
+  border: 2px solid #a78bfa;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* Leaflet Tooltip Custom Styling */
+.campus-tooltip {
+  background-color: var(--color-bg-surface-elevated) !important;
+  color: var(--color-text-primary) !important;
+  border: 1px solid var(--color-border-medium) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 4px 8px !important;
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-medium) !important;
+  box-shadow: var(--shadow-md) !important;
+  white-space: nowrap;
+}
+
+.campus-tooltip::before {
+  border-top-color: var(--color-bg-surface-elevated) !important;
+}

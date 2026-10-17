@@ -12,10 +12,11 @@ export function useGeolocation() {
     isWatching: false,
   });
 
+  const [isLocating, setIsLocating] = useState(false);
   const watchIdRef = useRef<number | null>(null);
   const lastUpdateRef = useRef<number>(0);
 
-  // Stop watching
+  // Stop watching live GPS
   const stopWatching = useCallback(() => {
     if (watchIdRef.current !== null) {
       navigator.geolocation.clearWatch(watchIdRef.current);
@@ -27,54 +28,106 @@ export function useGeolocation() {
     }));
   }, []);
 
-  // Start watching browser Geolocation
+  // Request single current position directly (triggered on user gesture)
+  const requestCurrentPosition = useCallback((): Promise<Coordinates | null> => {
+    return new Promise((resolve) => {
+      if (!('geolocation' in navigator)) {
+        setLocationState((prev) => ({
+          ...prev,
+          permissionStatus: 'unavailable',
+          errorMessage: 'Geolocation is not supported by your browser.',
+        }));
+        resolve(null);
+        return;
+      }
+
+      if (window.isSecureContext === false) {
+        setLocationState((prev) => ({
+          ...prev,
+          permissionStatus: 'insecure',
+          errorMessage: 'Location requires a secure connection (HTTPS or localhost).',
+        }));
+        resolve(null);
+        return;
+      }
+
+      setIsLocating(true);
+
+      const options: PositionOptions = {
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 10000,
+      };
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setIsLocating(false);
+          const { latitude, longitude, accuracy, heading, speed } = position.coords;
+          const coords: Coordinates = { lat: latitude, lng: longitude };
+
+          setLocationState({
+            coordinates: coords,
+            accuracy: accuracy ?? null,
+            heading: heading ?? null,
+            speed: speed ?? null,
+            timestamp: position.timestamp,
+            permissionStatus: 'granted',
+            isWatching: watchIdRef.current !== null,
+            errorMessage: undefined,
+          });
+
+          resolve(coords);
+        },
+        (error) => {
+          setIsLocating(false);
+          let status: 'denied' | 'unavailable' = 'unavailable';
+          let message = 'Unable to determine your location.';
+
+          if (error.code === error.PERMISSION_DENIED) {
+            status = 'denied';
+            message = 'Location access was denied. Enable permissions in browser settings.';
+          } else if (error.code === error.POSITION_UNAVAILABLE) {
+            message = 'Location signal unavailable. Please ensure GPS is enabled.';
+          } else if (error.code === error.TIMEOUT) {
+            message = 'Location request timed out. Please try again.';
+          }
+
+          setLocationState((prev) => ({
+            ...prev,
+            permissionStatus: status,
+            errorMessage: message,
+          }));
+
+          resolve(null);
+        },
+        options
+      );
+    });
+  }, []);
+
+  // Start watching live position
   const startWatching = useCallback(() => {
-    // Check if geolocation is supported
-    if (!('geolocation' in navigator)) {
-      setLocationState((prev) => ({
-        ...prev,
-        permissionStatus: 'unavailable',
-        errorMessage: 'Browser Geolocation API is not supported on this device.',
-        isWatching: false,
-      }));
+    if (!('geolocation' in navigator) || window.isSecureContext === false) {
+      requestCurrentPosition();
       return;
     }
 
-    // Check secure context
-    if (window.isSecureContext === false) {
-      setLocationState((prev) => ({
-        ...prev,
-        permissionStatus: 'insecure',
-        errorMessage:
-          'Geolocation requires a secure connection (HTTPS or localhost).',
-        isWatching: false,
-      }));
-      return;
-    }
-
-    // Clear existing watch if any
     if (watchIdRef.current !== null) {
       navigator.geolocation.clearWatch(watchIdRef.current);
     }
 
-    setLocationState((prev) => ({
-      ...prev,
-      isWatching: true,
-      errorMessage: undefined,
-    }));
+    setIsLocating(true);
 
     const options: PositionOptions = {
       enableHighAccuracy: true,
       timeout: 15000,
-      maximumAge: 5000,
+      maximumAge: 3000,
     };
 
     const handleSuccess = (position: GeolocationPosition) => {
+      setIsLocating(false);
       const now = Date.now();
-      // Throttle state updates slightly (e.g. at most once every 800ms) to avoid unnecessary React re-renders
-      if (now - lastUpdateRef.current < 800) {
-        return;
-      }
+      if (now - lastUpdateRef.current < 600) return;
       lastUpdateRef.current = now;
 
       const { latitude, longitude, accuracy, heading, speed } = position.coords;
@@ -92,22 +145,17 @@ export function useGeolocation() {
     };
 
     const handleError = (error: GeolocationPositionError) => {
+      setIsLocating(false);
       let status: 'denied' | 'unavailable' = 'unavailable';
       let message = 'Unable to acquire GPS location.';
 
-      switch (error.code) {
-        case error.PERMISSION_DENIED:
-          status = 'denied';
-          message =
-            'Location permission denied. Please allow location access in your browser settings to enable live GPS navigation.';
-          break;
-        case error.POSITION_UNAVAILABLE:
-          message =
-            'GPS signal unavailable or location satellite fix could not be established.';
-          break;
-        case error.TIMEOUT:
-          message = 'Location request timed out. Retrying GPS satellite fix...';
-          break;
+      if (error.code === error.PERMISSION_DENIED) {
+        status = 'denied';
+        message = 'Location permission denied. Enable location in browser settings.';
+      } else if (error.code === error.POSITION_UNAVAILABLE) {
+        message = 'GPS signal unavailable.';
+      } else if (error.code === error.TIMEOUT) {
+        message = 'Location request timed out.';
       }
 
       setLocationState((prev) => ({
@@ -124,47 +172,24 @@ export function useGeolocation() {
         handleError,
         options
       );
-    } catch (err) {
-      setLocationState((prev) => ({
-        ...prev,
-        permissionStatus: 'unavailable',
-        errorMessage: 'Failed to initialize geolocation watcher.',
-        isWatching: false,
-      }));
+    } catch {
+      setIsLocating(false);
     }
-  }, []);
+  }, [requestCurrentPosition]);
 
-  // Query initial permission status if Permissions API is supported
+  // Clean up on unmount
   useEffect(() => {
-    if ('permissions' in navigator && navigator.permissions.query) {
-      navigator.permissions
-        .query({ name: 'geolocation' as PermissionName })
-        .then((res) => {
-          if (res.state === 'granted') {
-            startWatching();
-          } else if (res.state === 'denied') {
-            setLocationState((prev) => ({
-              ...prev,
-              permissionStatus: 'denied',
-              errorMessage:
-                'Location access is blocked. Enable location permissions in browser settings.',
-            }));
-          }
-        })
-        .catch(() => {
-          // Ignore permissions query error in older browsers
-        });
-    }
-
     return () => {
       if (watchIdRef.current !== null) {
         navigator.geolocation.clearWatch(watchIdRef.current);
       }
     };
-  }, [startWatching]);
+  }, []);
 
   return {
     locationState,
+    isLocating,
+    requestCurrentPosition,
     startWatching,
     stopWatching,
   };

@@ -1,50 +1,24 @@
-import React, { useState, useRef, useEffect } from 'react';
-import {
-  Compass,
-  Crosshair,
-  Layers,
-  Network,
-  Image as ImageIcon,
-  Check,
-} from 'lucide-react';
+import React from 'react';
+import { Compass, Crosshair, Layers, Loader2 } from 'lucide-react';
 import { MapLayerType } from '../types/campus';
 
 interface MapControlsProps {
   onRecenter: () => void;
-  onToggleGps: () => void;
+  onLocateUser: () => void;
+  isLocating: boolean;
   isGpsWatching: boolean;
   activeLayer: MapLayerType;
-  onChangeLayer: (layer: MapLayerType) => void;
-  onOpenGraphInspector: () => void;
-  onOpenReferenceBoard: () => void;
+  onToggleLayer: () => void;
 }
 
 export const MapControls: React.FC<MapControlsProps> = ({
   onRecenter,
-  onToggleGps,
+  onLocateUser,
+  isLocating,
   isGpsWatching,
   activeLayer,
-  onChangeLayer,
-  onOpenGraphInspector,
-  onOpenReferenceBoard,
+  onToggleLayer,
 }) => {
-  const [showLayerMenu, setShowLayerMenu] = useState(false);
-  const layerMenuRef = useRef<HTMLDivElement>(null);
-
-  // Close layer menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        layerMenuRef.current &&
-        !layerMenuRef.current.contains(e.target as Node)
-      ) {
-        setShowLayerMenu(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   return (
     <div className="map-controls-group" role="toolbar" aria-label="Map navigation controls">
       {/* Recenter Campus */}
@@ -59,99 +33,33 @@ export const MapControls: React.FC<MapControlsProps> = ({
         <Compass size={20} />
       </button>
 
-      {/* Live GPS Tracker */}
+      {/* Current Location / Live GPS */}
       <button
         type="button"
         className={`map-control-btn ${isGpsWatching ? 'active gps-watching' : ''}`}
-        onClick={onToggleGps}
-        title={isGpsWatching ? 'Live GPS Active' : 'Enable Live GPS Tracking'}
-        aria-label="Toggle live browser GPS tracking"
+        onClick={onLocateUser}
+        title={isGpsWatching ? 'Location Active' : 'Locate My Position'}
+        aria-label="Locate your current position"
         id="btn-toggle-gps"
+        disabled={isLocating}
       >
-        <Crosshair size={20} />
-      </button>
-
-      {/* Layer Picker Toggle */}
-      <div style={{ position: 'relative' }} ref={layerMenuRef}>
-        <button
-          type="button"
-          className={`map-control-btn ${showLayerMenu ? 'active' : ''}`}
-          onClick={() => setShowLayerMenu((prev) => !prev)}
-          title="Change Map Style"
-          aria-label="Select map layer style"
-          id="btn-map-layers"
-          aria-expanded={showLayerMenu}
-        >
-          <Layers size={20} />
-        </button>
-
-        {showLayerMenu && (
-          <div className="layer-picker-menu" role="menu">
-            <button
-              type="button"
-              className={`layer-picker-item ${activeLayer === 'dark' ? 'active' : ''}`}
-              onClick={() => {
-                onChangeLayer('dark');
-                setShowLayerMenu(false);
-              }}
-              role="menuitem"
-              id="layer-btn-dark"
-            >
-              {activeLayer === 'dark' && <Check size={14} />}
-              <span>Dark Graphite</span>
-            </button>
-            <button
-              type="button"
-              className={`layer-picker-item ${activeLayer === 'satellite' ? 'active' : ''}`}
-              onClick={() => {
-                onChangeLayer('satellite');
-                setShowLayerMenu(false);
-              }}
-              role="menuitem"
-              id="layer-btn-satellite"
-            >
-              {activeLayer === 'satellite' && <Check size={14} />}
-              <span>Satellite Imagery</span>
-            </button>
-            <button
-              type="button"
-              className={`layer-picker-item ${activeLayer === 'standard' ? 'active' : ''}`}
-              onClick={() => {
-                onChangeLayer('standard');
-                setShowLayerMenu(false);
-              }}
-              role="menuitem"
-              id="layer-btn-osm"
-            >
-              {activeLayer === 'standard' && <Check size={14} />}
-              <span>OpenStreetMap</span>
-            </button>
-          </div>
+        {isLocating ? (
+          <Loader2 size={20} className="spinner" />
+        ) : (
+          <Crosshair size={20} />
         )}
-      </div>
-
-      {/* Pedestrian Graph Inspector */}
-      <button
-        type="button"
-        className="map-control-btn"
-        onClick={onOpenGraphInspector}
-        title="Pedestrian Graph & Nodes Inspector"
-        aria-label="Inspect walking route graph and survey status"
-        id="btn-graph-inspector"
-      >
-        <Network size={20} />
       </button>
 
-      {/* Reference Campus Board */}
+      {/* Layer Toggle: Dark Graphite <-> Satellite */}
       <button
         type="button"
-        className="map-control-btn"
-        onClick={onOpenReferenceBoard}
-        title="View Reference Campus Board Illustration"
-        aria-label="View reference campus board illustration"
-        id="btn-reference-board"
+        className={`map-control-btn ${activeLayer === 'satellite' ? 'active' : ''}`}
+        onClick={onToggleLayer}
+        title={activeLayer === 'satellite' ? 'Switch to Dark Map' : 'Switch to Satellite Imagery'}
+        aria-label="Toggle satellite and dark map layers"
+        id="btn-toggle-layer"
       >
-        <ImageIcon size={20} />
+        <Layers size={20} />
       </button>
     </div>
   );

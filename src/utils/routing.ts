@@ -10,12 +10,13 @@ import {
   calculateHaversineDistance,
   estimateWalkingMinutes,
   findNearestWalkingNode,
-  formatDistance,
 } from './distance';
 
-/**
- * Priority queue item for Dijkstra / A*
- */
+const STIST_CAMPUS_CENTER: Coordinates = {
+  lat: 8.5937,
+  lng: 76.8912,
+};
+
 interface PQItem {
   nodeId: number;
   priority: number;
@@ -39,7 +40,7 @@ class MinPriorityQueue {
 }
 
 /**
- * Solves the shortest path on the campus walking graph using Dijkstra / A*
+ * Shortest path search on campus pedestrian graph using Dijkstra / A*
  */
 export function findShortestPath(
   startNodeId: number,
@@ -50,7 +51,6 @@ export function findShortestPath(
     return { pathNodeIds: [startNodeId], distanceMeters: 0 };
   }
 
-  // Build adjacency list from verified edges only
   const adj = new Map<number, { neighborId: number; weight: number }[]>();
   for (const node of graph.nodes) {
     adj.set(node.id, []);
@@ -62,13 +62,11 @@ export function findShortestPath(
     fromList.push({ neighborId: edge.toNodeId, weight: edge.distanceMeters });
     adj.set(edge.fromNodeId, fromList);
 
-    // Bidirectional campus walking paths
     const toList = adj.get(edge.toNodeId) || [];
     toList.push({ neighborId: edge.fromNodeId, weight: edge.distanceMeters });
     adj.set(edge.toNodeId, toList);
   }
 
-  // Node coordinate lookup for A* heuristic
   const nodeMap = new Map<number, WalkingNode>();
   for (const n of graph.nodes) {
     nodeMap.set(n.id, n);
@@ -94,7 +92,6 @@ export function findShortestPath(
     const u = current.nodeId;
 
     if (u === targetNodeId) {
-      // Reconstruct path
       const pathNodeIds: number[] = [];
       let curr: number | null = targetNodeId;
       while (curr !== null) {
@@ -116,7 +113,6 @@ export function findShortestPath(
         distances.set(neighborId, alt);
         previous.set(neighborId, u);
 
-        // A* heuristic: straight-line distance to target
         let heuristic = 0;
         const nNode = nodeMap.get(neighborId);
         if (nNode && targetNode) {
@@ -131,25 +127,20 @@ export function findShortestPath(
     }
   }
 
-  return null; // No path found
+  return null;
 }
 
 /**
- * Calculates navigation route from user's current location to a destination or building.
- * Honors all constraints:
- * - Unverified indoor rooms route to parent building
- * - Missing coordinates report clear honest status
- * - Incomplete walking graph reports honest unverified message without fake straight lines
+ * Calculates a verified campus walking route or constructs a graceful fallback.
  */
 export function calculateNavigationRoute(
-  startCoords: Coordinates,
+  startCoords: Coordinates | null,
   destination: Destination | Building,
   parentBuilding: Building | undefined,
   graph: WalkingGraph,
-  gpsAccuracyMeters?: number | null,
-  isSimulatedStart?: boolean
+  gpsAccuracyMeters?: number | null
 ): NavigationResult {
-  // 1. Check if the target is an indoor room that resolves to a parent building
+  // 1. Resolve effective target coordinates
   let effectiveTargetCoords: Coordinates | null = null;
   let targetBuildingResult: Building | undefined = undefined;
 
@@ -161,79 +152,96 @@ export function calculateNavigationRoute(
     }
   } else if (destination.coordinates) {
     effectiveTargetCoords =
-      ('entranceCoordinates' in destination && destination.entranceCoordinates)
+      'entranceCoordinates' in destination && destination.entranceCoordinates
         ? destination.entranceCoordinates
         : destination.coordinates;
   }
 
-  // 2. Check for missing coordinates
+  // Construct external Google Maps fallback URL whenever destination coordinates are known
+  let googleMapsUrl: string | undefined = undefined;
+  if (effectiveTargetCoords) {
+    const originParam = startCoords
+      ? `&origin=${startCoords.lat},${startCoords.lng}`
+      : '';
+    googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${effectiveTargetCoords.lat},${effectiveTargetCoords.lng}&travelmode=walking${originParam}`;
+  }
+
+  // 2. Handle missing destination coordinates
   if (!effectiveTargetCoords) {
     return {
-      status: 'missing_coordinates',
+      status: 'unavailable',
       path: [],
       pathNodeIds: [],
       totalDistanceMeters: 0,
       estimatedMinutes: 0,
-      message: `Geographic coordinates for ${destination.name} have not yet been surveyed. Direct outdoor navigation cannot be initiated until verified field coordinates are added.`,
+      message: 'A walking route is not available for this destination yet.',
       targetDestination: destination,
       targetBuilding: targetBuildingResult,
-      startCoordinates: startCoords,
-      isSimulatedStart,
+      googleMapsUrl,
     };
   }
 
-  // 3. Direct distance check
-  const directDistance = calculateHaversineDistance(
-    startCoords,
-    effectiveTargetCoords
-  );
+  // 3. Handle missing user location
+  if (!startCoords) {
+    return {
+      status: 'locating',
+      path: [],
+      pathNodeIds: [],
+      totalDistanceMeters: 0,
+      estimatedMinutes: 0,
+      message: 'Locating your current position...',
+      targetDestination: destination,
+      targetBuilding: targetBuildingResult,
+      googleMapsUrl,
+    };
+  }
 
-  if (directDistance < 5) {
+  // 4. Check if user is off-campus (> 1500 meters from STIST center)
+  const distToCampus = calculateHaversineDistance(startCoords, STIST_CAMPUS_CENTER);
+  if (distToCampus > 1500) {
+    return {
+      status: 'unavailable',
+      isOffCampus: true,
+      path: [],
+      pathNodeIds: [],
+      totalDistanceMeters: 0,
+      estimatedMinutes: 0,
+      message: `You are currently off-campus (~${(distToCampus / 1000).toFixed(1)} km away). Walking routes are available within campus.`,
+      targetDestination: destination,
+      targetBuilding: targetBuildingResult,
+      startCoordinates: startCoords,
+      googleMapsUrl,
+    };
+  }
+
+  // 5. Arrived check
+  const directDistance = calculateHaversineDistance(startCoords, effectiveTargetCoords);
+  if (directDistance < 10) {
     return {
       status: 'ready',
       path: [startCoords, effectiveTargetCoords],
       pathNodeIds: [],
       totalDistanceMeters: Math.round(directDistance),
       estimatedMinutes: 1,
-      message: `You are currently at ${destination.name}.`,
+      message: `You are at ${destination.name}.`,
       targetDestination: destination,
       targetBuilding: targetBuildingResult,
       startCoordinates: startCoords,
-      isSimulatedStart,
+      googleMapsUrl,
     };
   }
 
-  // 4. Check if walking graph has verified edges
-  const hasVerifiedEdges =
-    graph.edges.length > 0 && graph.edges.some((e) => e.verifiedWalkable);
-
-  if (!hasVerifiedEdges) {
-    return {
-      status: 'unverified_network',
-      path: [],
-      pathNodeIds: [],
-      totalDistanceMeters: Math.round(directDistance),
-      estimatedMinutes: estimateWalkingMinutes(directDistance),
-      message:
-        'Walking route connections between campus waypoints have not yet been officially surveyed. In accordance with safety protocol, simulated straight-line paths through buildings, trees, or ponds are disabled.',
-      targetDestination: destination,
-      targetBuilding: targetBuildingResult,
-      startCoordinates: startCoords,
-      isSimulatedStart,
-    };
-  }
-
-  // 5. Snap start and destination to closest nodes in graph
+  // 6. Snap to nearest verified walking nodes
   const nearestStart = findNearestWalkingNode(
     startCoords,
     graph.nodes,
-    150,
+    200,
     gpsAccuracyMeters
   );
   const nearestTarget = findNearestWalkingNode(
     effectiveTargetCoords,
     graph.nodes,
-    150
+    200
   );
 
   if (!nearestStart || !nearestTarget) {
@@ -241,18 +249,17 @@ export function calculateNavigationRoute(
       status: 'unavailable',
       path: [],
       pathNodeIds: [],
-      totalDistanceMeters: Math.round(directDistance),
-      estimatedMinutes: estimateWalkingMinutes(directDistance),
-      message:
-        'Could not snap to a surveyed pedestrian waypoint within range. Verified campus walking connections need to be expanded to reach this location.',
+      totalDistanceMeters: 0,
+      estimatedMinutes: 0,
+      message: 'A walking route is not available for this destination yet.',
       targetDestination: destination,
       targetBuilding: targetBuildingResult,
       startCoordinates: startCoords,
-      isSimulatedStart,
+      googleMapsUrl,
     };
   }
 
-  // 6. Find shortest path on verified graph
+  // 7. Calculate path using Dijkstra / A*
   const pathResult = findShortestPath(
     nearestStart.node.id,
     nearestTarget.node.id,
@@ -264,18 +271,17 @@ export function calculateNavigationRoute(
       status: 'unavailable',
       path: [],
       pathNodeIds: [],
-      totalDistanceMeters: Math.round(directDistance),
-      estimatedMinutes: estimateWalkingMinutes(directDistance),
-      message:
-        'No contiguous verified walking path connects these two points in the current pedestrian graph. Additional walkway segments must be surveyed.',
+      totalDistanceMeters: 0,
+      estimatedMinutes: 0,
+      message: 'A walking route is not available for this destination yet.',
       targetDestination: destination,
       targetBuilding: targetBuildingResult,
       startCoordinates: startCoords,
-      isSimulatedStart,
+      googleMapsUrl,
     };
   }
 
-  // 7. Assemble full coordinate path
+  // 8. Reconstruct full polyline
   const nodeLookup = new Map<number, WalkingNode>();
   graph.nodes.forEach((n) => nodeLookup.set(n.id, n));
 
@@ -297,10 +303,12 @@ export function calculateNavigationRoute(
     pathNodeIds: pathResult.pathNodeIds,
     totalDistanceMeters: Math.round(totalDist),
     estimatedMinutes: estimateWalkingMinutes(totalDist),
-    message: `Follow verified pedestrian walkway (${formatDistance(totalDist)}).`,
+    message: targetBuildingResult
+      ? `Route directs to ${targetBuildingResult.name} entrance.`
+      : 'Follow campus walkway.',
     targetDestination: destination,
     targetBuilding: targetBuildingResult,
     startCoordinates: startCoords,
-    isSimulatedStart,
+    googleMapsUrl,
   };
 }

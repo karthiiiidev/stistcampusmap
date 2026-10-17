@@ -76,8 +76,8 @@ export interface WalkingGraph {
 export type RouteStatus =
   | 'ready'
   | 'unavailable'
-  | 'missing_coordinates'
-  | 'unverified_network';
+  | 'locating'
+  | 'permission_denied';
 
 export interface NavigationResult {
   status: RouteStatus;
@@ -88,8 +88,9 @@ export interface NavigationResult {
   message: string;
   targetDestination: Destination | Building;
   targetBuilding?: Building;
-  startCoordinates: Coordinates;
-  isSimulatedStart?: boolean;
+  startCoordinates?: Coordinates;
+  googleMapsUrl?: string;
+  isOffCampus?: boolean;
 }
 
 export type GeolocationPermission =

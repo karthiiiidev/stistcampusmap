@@ -21,16 +21,16 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Combine items for unified search
+  // Unified searchable dataset
   const allSearchableItems = useMemo(() => {
     const list: Array<{
       item: Building | Destination;
       type: 'building' | 'destination';
       name: string;
-      category: string;
       aliases: string[];
       parentBuilding?: Building;
-      verificationStatus: string;
+      floor?: string;
+      roomNumber?: string;
     }> = [];
 
     buildings.forEach((b) => {
@@ -38,9 +38,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         item: b,
         type: 'building',
         name: b.name,
-        category: b.category,
         aliases: b.aliases || [],
-        verificationStatus: b.verificationStatus,
       });
     });
 
@@ -53,10 +51,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         item: d,
         type: 'destination',
         name: d.name,
-        category: d.category,
         aliases: d.aliases || [],
         parentBuilding: parent,
-        verificationStatus: d.verificationStatus,
+        floor: d.floor,
+        roomNumber: d.roomNumber,
       });
     });
 
@@ -70,30 +68,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 
     return allSearchableItems
       .filter((entry) => {
-        // Direct name match
         if (entry.name.toLowerCase().includes(cleanQuery)) return true;
-
-        // Alias match
-        if (entry.aliases.some((a) => a.toLowerCase().includes(cleanQuery)))
-          return true;
-
-        // Category match
-        if (entry.category.toLowerCase().includes(cleanQuery)) return true;
-
-        // Parent building match
-        if (
-          entry.parentBuilding &&
-          entry.parentBuilding.name.toLowerCase().includes(cleanQuery)
-        )
-          return true;
-
-        // Description match
-        if (entry.item.description.toLowerCase().includes(cleanQuery))
-          return true;
-
+        if (entry.aliases.some((a) => a.toLowerCase().includes(cleanQuery))) return true;
+        if (entry.parentBuilding && entry.parentBuilding.name.toLowerCase().includes(cleanQuery)) return true;
+        if (entry.item.description.toLowerCase().includes(cleanQuery)) return true;
         return false;
       })
-      .slice(0, 10); // Limit to top 10 results for fast rendering
+      .slice(0, 8);
   }, [allSearchableItems, query]);
 
   // Handle keyboard navigation
@@ -131,9 +112,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 
   const handleSelect = (item: Building | Destination) => {
     onSelectItem(item);
-    setQuery(item.name);
+    setQuery('');
     setIsOpen(false);
     setHighlightedIndex(-1);
+    inputRef.current?.blur();
   };
 
   const handleClear = () => {
@@ -143,7 +125,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     inputRef.current?.focus();
   };
 
-  // Close dropdown when clicking outside
+  // Close dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -170,7 +152,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         type="search"
         id="campus-search-input"
         className="search-input-box"
-        placeholder="Search rooms, buildings, labs, amenities..."
+        placeholder="Search campus destinations, rooms, offices..."
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -210,15 +192,24 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         >
           {filteredResults.length === 0 ? (
             <div className="search-empty-state">
-              No campus destinations found matching &quot;{query}&quot;.
-              <div style={{ fontSize: '11px', marginTop: '4px', opacity: 0.7 }}>
-                Try searching &quot;Principal&quot;, &quot;CSE&quot;, &quot;Library&quot;, &quot;Canteen&quot;, or &quot;Parking&quot;.
-              </div>
+              No campus destinations found matching &quot;{query}&quot;
             </div>
           ) : (
             filteredResults.map((result, idx) => {
               const isHighlighted = idx === highlightedIndex;
               const isSelected = selectedItem?.id === result.item.id;
+
+              // Construct concise subtitle
+              let subtitle = '';
+              if (result.parentBuilding) {
+                subtitle = `Inside ${result.parentBuilding.name}`;
+                if (result.floor) subtitle += ` • ${result.floor}`;
+                if (result.roomNumber) subtitle += ` (${result.roomNumber})`;
+              } else if (result.type === 'building') {
+                subtitle = 'Campus Building';
+              } else {
+                subtitle = 'STIST Campus';
+              }
 
               return (
                 <button
@@ -234,47 +225,18 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                 >
                   <div className="search-result-icon-box">
                     {result.type === 'building' ? (
-                      <BuildingIcon size={18} />
+                      <BuildingIcon size={17} />
                     ) : (
-                      <MapPin size={18} />
+                      <MapPin size={17} />
                     )}
                   </div>
 
                   <div className="search-result-info">
                     <div className="search-result-title">{result.name}</div>
-                    <div className="search-result-subtitle">
-                      {result.parentBuilding ? (
-                        <span>
-                          Inside {result.parentBuilding.name}
-                          {'floor' in result.item && result.item.floor
-                            ? ` • ${result.item.floor}`
-                            : ''}
-                        </span>
-                      ) : (
-                        <span>
-                          {result.type === 'building'
-                            ? 'Campus Building'
-                            : 'Outdoor Location'}
-                        </span>
-                      )}
-                    </div>
+                    <div className="search-result-subtitle">{subtitle}</div>
                   </div>
 
-                  {result.verificationStatus === 'verified' && (
-                    <span className="search-result-badge verified">Verified</span>
-                  )}
-                  {result.verificationStatus === 'unverified_room' && (
-                    <span className="search-result-badge unverified-room">
-                      Indoor Room
-                    </span>
-                  )}
-                  {result.verificationStatus === 'awaiting_coordinates' && (
-                    <span className="search-result-badge awaiting">
-                      Pending Data
-                    </span>
-                  )}
-
-                  <ChevronRight size={14} style={{ opacity: 0.4 }} />
+                  <ChevronRight size={15} style={{ opacity: 0.35, flexShrink: 0 }} />
                 </button>
               );
             })

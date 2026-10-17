@@ -4,10 +4,10 @@ import {
   Navigation,
   Footprints,
   Clock,
-  AlertTriangle,
-  Info,
-  CheckCircle,
-  Network,
+  ExternalLink,
+  RotateCcw,
+  Compass,
+  Loader2,
 } from 'lucide-react';
 import { NavigationResult } from '../types/campus';
 import { formatDistance } from '../utils/distance';
@@ -15,15 +15,15 @@ import { formatDistance } from '../utils/distance';
 interface NavigationRouteCardProps {
   route: NavigationResult;
   onCancel: () => void;
-  onToggleSimulatedStart: () => void;
-  onOpenGraphInspector: () => void;
+  onRetry: () => void;
+  onStartFromMainGate?: () => void;
 }
 
 export const NavigationRouteCard: React.FC<NavigationRouteCardProps> = ({
   route,
   onCancel,
-  onToggleSimulatedStart,
-  onOpenGraphInspector,
+  onRetry,
+  onStartFromMainGate,
 }) => {
   const isIndoor =
     'parentBuildingId' in route.targetDestination &&
@@ -38,26 +38,15 @@ export const NavigationRouteCard: React.FC<NavigationRouteCardProps> = ({
     >
       {/* Header */}
       <div className="route-nav-header">
-        <div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              color: 'var(--color-accent-primary)',
-              fontSize: '11px',
-              fontWeight: 600,
-              textTransform: 'uppercase',
-              letterSpacing: '0.4px',
-            }}
-          >
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="route-nav-badge">
             <Navigation size={12} />
-            <span>Navigating To</span>
+            <span>Directions</span>
           </div>
           <h3 className="route-nav-title">{route.targetDestination.name}</h3>
           {isIndoor && route.targetBuilding && (
             <div className="route-nav-subtitle">
-              Resolving route to {route.targetBuilding.name} entrance
+              Navigating to {route.targetBuilding.name} entrance
             </div>
           )}
         </div>
@@ -66,38 +55,125 @@ export const NavigationRouteCard: React.FC<NavigationRouteCardProps> = ({
           type="button"
           className="search-clear-btn"
           onClick={onCancel}
-          aria-label="Exit navigation"
+          aria-label="Exit directions"
           id="btn-exit-navigation"
         >
           <X size={18} />
         </button>
       </div>
 
-      {/* Origin Selector */}
-      <div className="route-origin-info">
-        <span>
-          From:{' '}
-          <strong style={{ color: 'var(--color-text-primary)' }}>
-            {route.isSimulatedStart
-              ? 'Campus Main Gate (Test Location)'
-              : 'Your Live GPS Location'}
-          </strong>
-        </span>
-        <button
-          type="button"
-          className="btn-origin-toggle"
-          onClick={onToggleSimulatedStart}
-          id="btn-toggle-origin-mode"
-        >
-          {route.isSimulatedStart ? 'Use Live GPS' : 'Simulate Main Gate'}
-        </button>
-      </div>
+      {/* State: Locating */}
+      {route.status === 'locating' && (
+        <div className="route-status-card locating">
+          <Loader2 size={18} className="spinner" />
+          <span>Determining your current location...</span>
+        </div>
+      )}
 
-      {/* Stats Strip (when ready or distance computed) */}
-      {route.totalDistanceMeters > 0 && (
+      {/* State: Permission Denied */}
+      {route.status === 'permission_denied' && (
+        <div className="route-status-card denied">
+          <p className="route-status-text">
+            Location access was not granted. Please enable location permissions in your browser or choose a campus starting point.
+          </p>
+          <div className="route-fallback-actions">
+            <button
+              type="button"
+              className="btn-route-action"
+              onClick={onRetry}
+              id="btn-retry-location"
+            >
+              <RotateCcw size={15} />
+              <span>Retry Permission</span>
+            </button>
+
+            {onStartFromMainGate && (
+              <button
+                type="button"
+                className="btn-route-action primary"
+                onClick={onStartFromMainGate}
+                id="btn-start-main-gate"
+              >
+                <Compass size={15} />
+                <span>Start from Main Gate</span>
+              </button>
+            )}
+
+            {route.googleMapsUrl && (
+              <a
+                href={route.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-route-action"
+                id="btn-open-google-maps"
+              >
+                <ExternalLink size={15} />
+                <span>Open in Google Maps</span>
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* State: Unavailable (Incomplete route, off campus, or pending coordinates) */}
+      {route.status === 'unavailable' && (
+        <div className="route-status-card unavailable">
+          <p className="route-status-text">
+            {route.message || 'A walking route is not available for this destination yet.'}
+          </p>
+          <div className="route-fallback-actions">
+            {onStartFromMainGate && route.isOffCampus && (
+              <button
+                type="button"
+                className="btn-route-action primary"
+                onClick={onStartFromMainGate}
+                id="btn-start-main-gate"
+              >
+                <Compass size={15} />
+                <span>Route from Main Gate</span>
+              </button>
+            )}
+
+            {route.googleMapsUrl && (
+              <a
+                href={route.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-route-action primary"
+                id="btn-open-google-maps"
+              >
+                <ExternalLink size={15} />
+                <span>Open in Google Maps</span>
+              </a>
+            )}
+
+            <button
+              type="button"
+              className="btn-route-action"
+              onClick={onCancel}
+              id="btn-choose-another"
+            >
+              Choose another destination
+            </button>
+
+            <button
+              type="button"
+              className="btn-route-action"
+              onClick={onRetry}
+              id="btn-retry-route"
+            >
+              <RotateCcw size={15} />
+              <span>Try again</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* State: Ready */}
+      {route.status === 'ready' && route.totalDistanceMeters > 0 && (
         <div className="route-stats-strip">
           <div className="route-stat-item">
-            <Footprints size={18} style={{ color: 'var(--color-accent-primary)' }} />
+            <Footprints size={17} style={{ color: 'var(--color-accent-primary)' }} />
             <div>
               <span className="route-stat-num">
                 {formatDistance(route.totalDistanceMeters)}
@@ -106,10 +182,10 @@ export const NavigationRouteCard: React.FC<NavigationRouteCardProps> = ({
             </div>
           </div>
 
-          <div style={{ width: '1px', height: '24px', background: 'var(--color-border-subtle)' }} />
+          <div className="route-stat-divider" />
 
           <div className="route-stat-item">
-            <Clock size={18} style={{ color: 'var(--color-accent-primary)' }} />
+            <Clock size={17} style={{ color: 'var(--color-accent-primary)' }} />
             <div>
               <span className="route-stat-num">~{route.estimatedMinutes}</span>
               <span className="route-stat-unit"> min</span>
@@ -118,61 +194,15 @@ export const NavigationRouteCard: React.FC<NavigationRouteCardProps> = ({
         </div>
       )}
 
-      {/* Honest Status Notice Banner */}
-      {route.status === 'unverified_network' && (
-        <div className="route-message-notice unverified_network">
-          <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
-          <div>
-            <strong>Pedestrian Network Notice:</strong> {route.message}
-            <div style={{ marginTop: '6px' }}>
-              <button
-                type="button"
-                onClick={onOpenGraphInspector}
-                style={{
-                  color: 'inherit',
-                  textDecoration: 'underline',
-                  fontWeight: 600,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                }}
-                id="btn-open-graph-from-notice"
-              >
-                <Network size={12} />
-                <span>View Surveyed Nodes in Graph Inspector</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {route.status === 'missing_coordinates' && (
-        <div className="route-message-notice missing_coordinates">
-          <Info size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
-          <div>
-            <strong>Survey Required:</strong> {route.message}
-          </div>
-        </div>
-      )}
-
-      {route.status === 'ready' && (
-        <div className="route-message-notice ready">
-          <CheckCircle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
-          <div>
-            <strong>Verified Walking Route:</strong> {route.message}
-          </div>
-        </div>
-      )}
-
-      {/* Action Row */}
-      <div className="route-actions-row">
+      {/* Bottom Exit Action */}
+      <div className="route-bottom-bar">
         <button
           type="button"
-          className="btn-cancel-route"
+          className="btn-exit-route"
           onClick={onCancel}
           id="btn-cancel-navigation"
         >
-          End Navigation
+          Exit directions
         </button>
       </div>
     </div>

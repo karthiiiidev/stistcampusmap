@@ -2,9 +2,8 @@ import React from 'react';
 import {
   X,
   Navigation,
-  Building as BuildingIcon,
   ChevronRight,
-  ExternalLink,
+  ArrowUpRight,
 } from 'lucide-react';
 import { Building, Destination } from '../types/campus';
 
@@ -30,11 +29,14 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
   const isBuilding = !('parentBuildingId' in item);
   const isIndoorRoom = 'parentBuildingId' in item && !!item.parentBuildingId;
 
+  const categoryLabel = isBuilding
+    ? 'CAMPUS BUILDING'
+    : (item.category ? item.category.replace('_', ' ').toUpperCase() : 'DESTINATION');
+
   return (
-    <div
+    <aside
       className="destination-sheet"
       id="destination-details-sheet"
-      role="region"
       aria-label="Location details panel"
     >
       {/* Mobile drag handle */}
@@ -45,6 +47,7 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
       {/* Header */}
       <div className="sheet-header">
         <div className="sheet-title-group">
+          <span className="sheet-category-badge">{categoryLabel}</span>
           <h2 className="sheet-title">{item.name}</h2>
           {isIndoorRoom && parentBuilding && (
             <div className="sheet-subtitle-context">
@@ -64,26 +67,25 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
           aria-label="Close details"
           id="btn-close-sheet"
         >
-          <X size={18} />
+          <X size={16} strokeWidth={2} />
         </button>
       </div>
 
       {/* Parent Building Card (for indoor rooms) */}
       {isIndoorRoom && parentBuilding && (
-        <div
+        <button
+          type="button"
           className="parent-building-card"
           onClick={() => onSelectParentBuilding(parentBuilding)}
-          role="button"
-          tabIndex={0}
-          aria-label={`View ${parentBuilding.name}`}
+          aria-label={`View parent building: ${parentBuilding.name}`}
           id="parent-building-card-btn"
         >
           <div className="parent-building-info">
-            <span className="parent-building-label">Building</span>
+            <span className="parent-building-label">Located Inside</span>
             <span className="parent-building-name">{parentBuilding.name}</span>
           </div>
-          <ChevronRight size={16} style={{ color: 'var(--color-text-muted)' }} />
-        </div>
+          <ChevronRight size={16} strokeWidth={1.8} style={{ color: 'var(--color-text-muted)' }} />
+        </button>
       )}
 
       {/* Scrollable Body Content */}
@@ -114,7 +116,7 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
                       {child.roomNumber ? ` • ${child.roomNumber}` : ''}
                     </span>
                   </div>
-                  <ChevronRight size={15} style={{ color: 'var(--color-text-muted)' }} />
+                  <ArrowUpRight size={14} strokeWidth={1.8} style={{ color: 'var(--color-text-muted)', flexShrink: 0 }} />
                 </button>
               ))}
             </div>
@@ -130,10 +132,10 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
           onClick={() => onNavigate(item)}
           id="btn-navigate-primary"
         >
-          <Navigation size={18} />
+          <Navigation size={16} strokeWidth={2} />
           <span>Directions</span>
         </button>
       </div>
-    </div>
+    </aside>
   );
 };

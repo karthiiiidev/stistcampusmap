@@ -176,6 +176,21 @@ export const CAMPUS_DESTINATIONS: Destination[] = [
     verificationStatus: 'verified',
     tags: ['facility', 'civil', 'testing'],
   },
+  {
+    id: 'swing-and-bench',
+    name: 'Swing and Bench',
+    category: 'student_spot',
+    coordinates: {
+      lat: 8.593497,
+      lng: 76.891021,
+    },
+    parentBuildingId: null,
+    description:
+      'Outdoor campus student seating and relaxation area equipped with a swing and bench.',
+    aliases: ['Swing and Bench', 'Swing & Bench', 'Swing', 'Bench', 'Student Seating', 'Park Bench'],
+    verificationStatus: 'verified',
+    tags: ['recreation', 'outdoor', 'student_spot', 'seating'],
+  },
 
   // ==========================================
   // 2. BLOCK A (ADMINISTRATIVE BLOCK) CHILD DESTINATIONS

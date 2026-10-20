@@ -1,106 +1,154 @@
 :root {
-  /* Surface & Background Colors */
-  --color-bg-base: #0f1013;
-  --color-bg-surface: #17191e;
-  --color-bg-surface-elevated: #1e2129;
-  --color-bg-surface-hover: #262a34;
-  --color-bg-overlay: rgba(10, 11, 14, 0.78);
-  --color-bg-glass: rgba(23, 25, 30, 0.88);
+  /* ─── karthiiii.dev Brand Identity Palette ──────────────────────── */
+  --color-brand-primary:        #FF4A1F; /* Vivid Brand Orange-Red */
+  --color-brand-hover:          #E53B12;
+  --color-brand-active:         #CC300A;
+  --color-brand-subtle:         rgba(255, 74, 31, 0.10);
+  --color-brand-border:         rgba(255, 74, 31, 0.32);
 
-  /* Borders */
-  --color-border-subtle: rgba(255, 255, 255, 0.07);
-  --color-border-medium: rgba(255, 255, 255, 0.14);
-  --color-border-strong: rgba(255, 255, 255, 0.22);
-  --color-border-focus: #7c5cfc;
+  /* Surface & Base - Warm Ivory & Crisp White */
+  --color-bg-base:              #F5F2EA; /* Warm Ivory Canvas */
+  --color-bg-surface:           #F5F2EA; /* Main UI Panels & Shell */
+  --color-bg-surface-elevated:  #FFFFFF; /* Elevated Cards & Input Wells */
+  --color-bg-surface-hover:     #EDE8DC; /* Subtle Warm Hover */
+  --color-bg-surface-active:    #E5DFD1;
+  --color-bg-overlay:           rgba(17, 17, 17, 0.45);
 
-  /* Typography / Text Colors */
-  --color-text-primary: #f8f9fa;
-  --color-text-secondary: #c4c8d4;
-  --color-text-muted: #8b92a2;
-  --color-text-subtle: #5f6676;
-  --color-text-on-accent: #ffffff;
+  /* Hairlines & Dividers */
+  --color-border-subtle:        #E5E0D7; /* Soft Ivory Divider */
+  --color-border-medium:        #D8D1C5;
+  --color-border-strong:        #B5ADA0;
+  --color-border-focus:         #FF4A1F;
 
-  /* Accent - Restrained Sophisticated Violet */
-  --color-accent-primary: #7c5cfc;
-  --color-accent-hover: #8e71ff;
-  --color-accent-active: #6945f3;
-  --color-accent-subtle: rgba(124, 92, 252, 0.12);
-  --color-accent-border: rgba(124, 92, 252, 0.35);
+  /* Typography Colors */
+  --color-text-primary:         #111111; /* Bold Near-Black */
+  --color-text-secondary:       #77736C; /* Secondary Neutral */
+  --color-text-muted:           #9E9A92; /* Muted Captions */
+  --color-text-subtle:          #B8B2A6;
+  --color-text-on-accent:       #FFFFFF; /* Pure White on Brand Orange-Red */
 
-  /* Semantic / Status Colors */
-  --color-status-verified: #10b981;
-  --color-status-verified-bg: rgba(16, 185, 129, 0.12);
-  --color-status-unverified: #f59e0b;
-  --color-status-unverified-bg: rgba(245, 158, 11, 0.12);
-  --color-status-pending: #f43f5e;
-  --color-status-pending-bg: rgba(244, 63, 94, 0.12);
-  --color-status-info: #06b6d4;
-  --color-status-info-bg: rgba(6, 182, 212, 0.12);
+  /* Navigation Accents & Signals */
+  --color-accent-primary:       #FF4A1F;
+  --color-accent-hover:         #E53B12;
+  --color-accent-active:        #CC300A;
+  --color-accent-subtle:        rgba(255, 74, 31, 0.10);
+  --color-accent-border:        rgba(255, 74, 31, 0.32);
 
-  /* Typography System */
-  --font-family-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-family-display: 'Manrope', var(--font-family-primary);
+  /* Semantic Status */
+  --color-success:              #15803D;
+  --color-success-bg:           rgba(21, 128, 61, 0.10);
+  --color-warning:              #D97706;
+  --color-warning-bg:           rgba(217, 119, 6, 0.10);
+  --color-danger:               #DC2626;
+  --color-danger-bg:            rgba(220, 38, 38, 0.10);
+  --color-info:                 #FF4A1F;
+  --color-info-bg:              rgba(255, 74, 31, 0.10);
 
-  --font-size-xs: 0.75rem;     /* 12px */
-  --font-size-sm: 0.8125rem;   /* 13px */
-  --font-size-base: 0.875rem;  /* 14px */
-  --font-size-md: 0.9375rem;   /* 15px */
-  --font-size-lg: 1.0625rem;   /* 17px */
-  --font-size-xl: 1.25rem;     /* 20px */
-  --font-size-2xl: 1.5rem;     /* 24px */
+  /* Map Route & Pin Colors */
+  --color-route-casing:         #111111;
+  --color-route-core:           #FF4A1F;
+  --color-route-highlight:      #FF7A59;
+  --color-location-dot:         #FF4A1F;
 
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
+  /* Typography */
+  --font-sans:    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 
-  --line-height-tight: 1.2;
-  --line-height-normal: 1.45;
-  --line-height-relaxed: 1.6;
+  /* Font Sizes */
+  --text-2xs:  0.625rem; /* 10px */
+  --text-xs:   0.6875rem; /* 11px */
+  --text-sm:   0.75rem;   /* 12px */
+  --text-base: 0.8125rem; /* 13px */
+  --text-md:   0.875rem;  /* 14px */
+  --text-lg:   1rem;      /* 16px */
+  --text-xl:   1.125rem;  /* 18px */
+  --text-2xl:  1.375rem;  /* 22px */
 
-  /* Spacing Scale */
-  --space-2xs: 0.25rem;  /* 4px */
-  --space-xs: 0.5rem;    /* 8px */
-  --space-sm: 0.75rem;   /* 12px */
-  --space-md: 1rem;      /* 16px */
-  --space-lg: 1.25rem;   /* 20px */
-  --space-xl: 1.5rem;    /* 24px */
-  --space-2xl: 2rem;     /* 32px */
+  /* Font Weights */
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+  --weight-black:    800;
 
-  /* Radii */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  /* Line Heights */
+  --leading-none:    1.0;
+  --leading-tight:   1.2;
+  --leading-snug:    1.35;
+  --leading-normal:  1.5;
+  --leading-relaxed: 1.65;
+
+  /* Spacing */
+  --space-1:  0.25rem;  /* 4px */
+  --space-2:  0.5rem;   /* 8px */
+  --space-3:  0.75rem;  /* 12px */
+  --space-4:  1rem;     /* 16px */
+  --space-5:  1.25rem;  /* 20px */
+  --space-6:  1.5rem;   /* 24px */
+  --space-8:  2rem;     /* 32px */
+
+  /* Border Radii - Architectural & Precision */
+  --radius-xs:   4px;
+  --radius-sm:   6px;
+  --radius-md:   8px;
+  --radius-lg:   10px;
+  --radius-xl:   14px;
+  --radius-2xl:  18px;
   --radius-pill: 9999px;
 
-  /* Elevation & Shadows */
-  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.55);
-  --shadow-elevated: 0 16px 48px rgba(0, 0, 0, 0.65);
+  /* Shadows - Clean, warm, non-muddy */
+  --shadow-xs: 0 1px 3px rgba(17, 17, 17, 0.06);
+  --shadow-sm: 0 2px 8px rgba(17, 17, 17, 0.08);
+  --shadow-md: 0 4px 16px rgba(17, 17, 17, 0.10);
+  --shadow-lg: 0 8px 24px rgba(17, 17, 17, 0.12);
+  --shadow-elevated: 0 12px 32px rgba(17, 17, 17, 0.16);
 
-  /* Transitions */
-  --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-normal: 240ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-sheet: 320ms cubic-bezier(0.32, 0.72, 0, 1);
+  /* Easing */
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* Touch / Accessibility Dimensions */
-  --touch-target-min: 44px;
+  /* Duration */
+  --duration-fast:   120ms;
+  --duration-normal: 200ms;
+  --duration-sheet:  260ms;
 
-  /* Safe Area Insets for Modern Mobile Screens */
-  --safe-area-top: env(safe-area-inset-top, 0px);
-  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-area-left: env(safe-area-inset-left, 0px);
-  --safe-area-right: env(safe-area-inset-right, 0px);
+  /* Touch Targets */
+  --touch-min: 44px;
+
+  /* Safe Area */
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left:   env(safe-area-inset-left, 0px);
+  --safe-right:  env(safe-area-inset-right, 0px);
 
   /* Z-Index Hierarchy */
-  --z-map: 1;
-  --z-map-controls: 400;
-  --z-search: 500;
-  --z-sidebar: 600;
-  --z-sheet: 700;
-  --z-modal: 900;
-  --z-toast: 1000;
+  --z-map:          1;
+  --z-map-controls: 300;
+  --z-footer:       350;
+  --z-search:       400;
+  --z-sidebar:      500;
+  --z-sheet:        600;
+  --z-toast:        700;
+
+  /* Compatibility Aliases */
+  --font-family-primary:  var(--font-sans);
+  --font-family-display:  var(--font-display);
+  --font-size-xs:         var(--text-xs);
+  --font-size-sm:         var(--text-sm);
+  --font-size-base:       var(--text-base);
+  --font-size-md:         var(--text-md);
+  --font-size-lg:         var(--text-lg);
+  --font-size-xl:         var(--text-xl);
+  --font-size-2xl:        var(--text-2xl);
+  --font-weight-regular:  var(--weight-regular);
+  --font-weight-medium:   var(--weight-medium);
+  --font-weight-semibold: var(--weight-semibold);
+  --font-weight-bold:     var(--weight-bold);
+  --line-height-tight:    var(--leading-tight);
+  --line-height-normal:   var(--leading-normal);
+  --line-height-relaxed:  var(--leading-relaxed);
+  --transition-fast:      var(--duration-fast) var(--ease-out);
+  --transition-normal:    var(--duration-normal) var(--ease-out);
+  --safe-area-bottom:     var(--safe-bottom);
+  --safe-area-top:        var(--safe-top);
 }

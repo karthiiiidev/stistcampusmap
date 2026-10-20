@@ -1,0 +1,121 @@
+/* ─── Integrated Medium-Thickness Footer Bar (karthiiii.dev Theme) ── */
+
+.app-footer-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(38px + var(--safe-bottom));
+  padding: 0 16px var(--safe-bottom);
+  background-color: var(--color-bg-surface); /* Warm Ivory #F5F2EA */
+  border-top: 1px solid var(--color-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: var(--z-footer);
+  pointer-events: auto;
+  box-shadow: 0 -2px 10px rgba(17, 17, 17, 0.05);
+  transition: transform var(--duration-fast) var(--ease-out),
+              opacity var(--duration-fast) var(--ease-out);
+}
+
+/* Hide or tuck footer when a sheet or route card is active on mobile */
+.app-footer-bar.sheet-active {
+  transform: translateY(100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Left Institutional Information */
+.footer-left-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.footer-institution-badge {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-surface-elevated); /* White */
+  border: 1px solid var(--color-border-subtle);
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  flex-shrink: 0;
+}
+
+.footer-institution-name {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary); /* Neutral #77736C */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Right Developer Credit */
+.footer-right-content {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.footer-credit-text {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.footer-developer-link {
+  color: var(--color-brand-primary); /* Vivid Orange-Red #FF4A1F */
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-out);
+  border-bottom: 1px dotted var(--color-brand-border);
+  padding-bottom: 1px;
+}
+
+.footer-developer-link:hover {
+  color: var(--color-brand-hover);
+  border-bottom-color: var(--color-brand-hover);
+  text-decoration: none;
+}
+
+.footer-developer-link:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Mobile adjustments */
+@media (max-width: 600px) {
+  .footer-institution-name {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .app-footer-bar {
+    justify-content: center;
+  }
+  .footer-left-content {
+    display: none;
+  }
+  .footer-right-content {
+    margin-left: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .app-footer-bar.sheet-active {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

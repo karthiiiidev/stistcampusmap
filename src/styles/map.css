@@ -1,8 +1,9 @@
-/* Map Container & Layout */
+/* Map Shell and Layout (karthiiii.dev Theme) */
 .app-container {
   display: flex;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   position: relative;
   background-color: var(--color-bg-base);
   overflow: hidden;
@@ -22,52 +23,45 @@
   z-index: var(--z-map);
 }
 
-/* Status Banner / Network Warning */
+/* ─── Cartographic Toast / Status Banner ───────────────────────── */
 .map-status-banner {
   position: absolute;
-  top: calc(var(--safe-area-top) + 72px);
+  top: calc(var(--safe-top) + 68px);
   left: 50%;
   transform: translateX(-50%);
-  z-index: var(--z-search);
-  background-color: rgba(23, 25, 30, 0.95);
-  border: 1px solid var(--color-border-medium);
-  backdrop-filter: blur(8px);
-  padding: 8px 14px;
+  z-index: var(--z-toast);
+  background-color: var(--color-bg-surface-elevated); /* White */
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-pill);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  padding: 6px 14px;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
   display: flex;
   align-items: center;
   gap: 8px;
   box-shadow: var(--shadow-md);
-  max-width: 90%;
+  max-width: min(92vw, 420px);
   pointer-events: auto;
-  animation: fadeIn 0.2s ease-out;
+  animation: bannerSlideIn var(--duration-normal) var(--ease-out);
+  white-space: nowrap;
 }
 
+@keyframes bannerSlideIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* Status Indicator Dot */
 .status-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
+  flex-shrink: 0;
 }
-
 .status-dot.verified {
-  background-color: var(--color-status-verified);
-  box-shadow: 0 0 6px var(--color-status-verified);
+  background-color: var(--color-success);
 }
-
 .status-dot.pending {
-  background-color: var(--color-status-unverified);
-  box-shadow: 0 0 6px var(--color-status-unverified);
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -6px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
+  background-color: var(--color-brand-primary); /* Brand Orange-Red */
 }

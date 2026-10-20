@@ -17,6 +17,7 @@ import { SearchBar } from './components/SearchBar';
 import { DestinationSheet } from './components/DestinationSheet';
 import { MapControls } from './components/MapControls';
 import { NavigationRouteCard } from './components/NavigationRouteCard';
+import { Footer } from './components/Footer';
 
 import './styles/tokens.css';
 import './styles/global.css';
@@ -24,8 +25,9 @@ import './styles/map.css';
 import './styles/search.css';
 import './styles/sheet.css';
 import './styles/controls.css';
+import './styles/footer.css';
 
-// Verified campus Main Gate coordinates for campus entry routing
+// Verified STIST campus Main Gate coordinates for entry routing
 const CAMPUS_MAIN_GATE: Coordinates = {
   lat: 8.596149,
   lng: 76.890553,
@@ -40,9 +42,11 @@ export const App: React.FC = () => {
   const [activeLayer, setActiveLayer] = useState<MapLayerType>('satellite');
   const [navigationResult, setNavigationResult] = useState<NavigationResult | null>(null);
 
-  // Map centering triggers
+  // Map camera triggers
   const [mapCenterTrigger, setMapCenterTrigger] = useState(0);
   const [userCenterTrigger, setUserCenterTrigger] = useState(0);
+  const [zoomInTrigger, setZoomInTrigger] = useState(0);
+  const [zoomOutTrigger, setZoomOutTrigger] = useState(0);
 
   // Status Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -53,7 +57,7 @@ export const App: React.FC = () => {
     }, 3500);
   }, []);
 
-  // Geolocation
+  // Geolocation — user-initiated strictly
   const {
     locationState: userLocation,
     isLocating,
@@ -83,16 +87,25 @@ export const App: React.FC = () => {
     setMapCenterTrigger((prev) => prev + 1);
   }, []);
 
-  // Locate User (Triggered on native click)
+  // Custom Zoom Handlers
+  const handleZoomIn = useCallback(() => {
+    setZoomInTrigger((prev) => prev + 1);
+  }, []);
+
+  const handleZoomOut = useCallback(() => {
+    setZoomOutTrigger((prev) => prev + 1);
+  }, []);
+
+  // Locate User (Triggered on explicit user gesture)
   const handleLocateUser = useCallback(async () => {
     const coords = await requestCurrentPosition();
     if (coords) {
       setUserCenterTrigger((prev) => prev + 1);
       startWatching();
     } else if (userLocation.permissionStatus === 'denied') {
-      showToast('Location access denied. Please enable location permissions.');
+      showToast('Location permission denied. Please allow location access in your browser settings.');
     } else {
-      showToast('Unable to determine location. Please try again.');
+      showToast('Unable to determine location. Please ensure device GPS is enabled.');
     }
   }, [requestCurrentPosition, startWatching, userLocation.permissionStatus, showToast]);
 
@@ -141,7 +154,6 @@ export const App: React.FC = () => {
         );
         setNavigationResult(result);
       } else {
-        // Location failed or was denied
         const effectiveCoords =
           'coordinates' in target && target.coordinates
             ? target.coordinates
@@ -193,12 +205,12 @@ export const App: React.FC = () => {
     }
   }, [navigationResult, handleStartNavigation]);
 
-  // Layer switcher: set specific layer
+  // Layer switcher
   const handleSetLayer = useCallback((layer: MapLayerType) => {
     setActiveLayer(layer);
   }, []);
 
-  // Selecting a new destination while route is open updates target
+  // Selecting a new destination
   const handleSelectItem = useCallback(
     (item: Building | Destination) => {
       setSelectedItem(item);
@@ -211,14 +223,15 @@ export const App: React.FC = () => {
 
   return (
     <div className="app-container">
-      {/* Toast Notification */}
+      {/* Status Toast Notification */}
       {toastMessage && (
         <div className="map-status-banner" role="alert">
+          <span className="status-dot pending" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Primary Map View */}
+      {/* Interactive Campus Map View (Opens directly without loading screen or check-in gate) */}
       <MapView
         buildings={buildings}
         destinations={destinations}
@@ -229,6 +242,8 @@ export const App: React.FC = () => {
         activeLayer={activeLayer}
         mapCenterTrigger={mapCenterTrigger}
         userCenterTrigger={userCenterTrigger}
+        zoomInTrigger={zoomInTrigger}
+        zoomOutTrigger={zoomOutTrigger}
       />
 
       {/* Floating Search Bar (hidden while active directions card is displayed) */}
@@ -243,7 +258,7 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Active Navigation Route Card */}
+      {/* Active Walking Navigation HUD Card */}
       {navigationResult && (
         <NavigationRouteCard
           route={navigationResult}
@@ -266,15 +281,20 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Floating Map Controls */}
+      {/* Precision Map Controls (Recenter, Zoom, GPS, Layer) */}
       <MapControls
         onRecenter={handleRecenter}
+        onZoomIn={handleZoomIn}
+        onZoomOut={handleZoomOut}
         onLocateUser={handleLocateUser}
         isLocating={isLocating}
         isGpsWatching={userLocation.isWatching}
         activeLayer={activeLayer}
         onSetLayer={handleSetLayer}
       />
+
+      {/* Medium-Thickness Developer Footer Bar */}
+      <Footer isSheetOpen={!!selectedItem || !!navigationResult} />
     </div>
   );
 };

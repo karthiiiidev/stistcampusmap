@@ -1,9 +1,9 @@
-/* Search Container & Positioning */
+/* ─── Search Container ─────────────────────────────────────────── */
 .search-container {
   position: absolute;
-  top: calc(var(--safe-area-top) + 14px);
-  left: 16px;
-  right: 16px;
+  top: calc(var(--safe-top) + 12px);
+  left: 14px;
+  right: 14px;
   max-width: 440px;
   z-index: var(--z-search);
   pointer-events: none;
@@ -13,74 +13,119 @@
   .search-container {
     left: 20px;
     right: auto;
-    width: 400px;
+    width: 390px;
   }
 }
 
+@media (max-width: 360px) {
+  .search-container {
+    left: 8px;
+    right: 8px;
+  }
+}
+
+/* ─── Search Box Input Wrapper (karthiiii.dev Theme) ─────────── */
 .search-box-wrapper {
   position: relative;
   width: 100%;
   pointer-events: auto;
+  display: flex;
+  align-items: center;
+}
+
+/* Compact Brand Logo Badge */
+.search-brand-badge {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-bg-base);
+  border: 1px solid var(--color-border-subtle);
+  z-index: 2;
+  box-shadow: var(--shadow-xs);
+}
+
+.search-brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .search-input-box {
   width: 100%;
-  height: 48px;
-  background-color: var(--color-bg-surface-elevated);
-  border: 1px solid var(--color-border-medium);
+  height: 44px;
+  background-color: var(--color-bg-surface-elevated); /* Crisp White */
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-lg);
-  padding: 0 44px 0 44px;
-  font-size: var(--font-size-base);
-  color: var(--color-text-primary);
-  box-shadow: var(--shadow-lg);
-  transition: all var(--transition-fast);
+  padding: 0 40px 0 44px;
+  font-size: var(--text-md);
+  font-family: var(--font-sans);
+  color: var(--color-text-primary); /* Near-Black #111111 */
+  box-shadow: var(--shadow-md);
+  transition: border-color var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .search-input-box::placeholder {
   color: var(--color-text-muted);
+  font-size: var(--text-base);
 }
 
 .search-input-box:focus {
-  border-color: var(--color-accent-primary);
-  box-shadow: 0 0 0 3px var(--color-accent-subtle), var(--shadow-lg);
-  background-color: var(--color-bg-surface);
+  border-color: var(--color-brand-primary); /* Vivid Orange-Red #FF4A1F */
+  box-shadow: var(--shadow-lg), 0 0 0 1px var(--color-brand-primary);
+  outline: none;
 }
 
-.search-icon-left {
+/* Right Search Icon / Clear Button */
+.search-icon-right {
   position: absolute;
-  left: 14px;
+  right: 14px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--color-text-muted);
   pointer-events: none;
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 
 .search-clear-btn {
   position: absolute;
-  right: 10px;
+  right: 6px;
   top: 50%;
   transform: translateY(-50%);
   width: 32px;
   height: 32px;
-  border-radius: 50%;
-  color: var(--color-text-muted);
-  transition: color var(--transition-fast), background-color var(--transition-fast);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  transition: color var(--duration-fast) var(--ease-out),
+              background-color var(--duration-fast) var(--ease-out);
 }
-
 .search-clear-btn:hover {
-  color: var(--color-text-primary);
+  color: var(--color-brand-primary);
   background-color: var(--color-bg-surface-hover);
 }
 
-/* Autocomplete Results Panel */
+/* ─── Autocomplete Results Dropdown ──────────────────────────── */
 .search-results-panel {
-  background-color: var(--color-bg-surface-elevated);
-  border: 1px solid var(--color-border-medium);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background-color: var(--color-bg-surface); /* Warm Ivory #F5F2EA */
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-elevated);
-  max-height: 360px;
+  max-height: min(52vh, 360px);
   overflow-y: auto;
   pointer-events: auto;
   margin-top: 6px;
@@ -93,59 +138,109 @@
 .search-result-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
+  gap: 10px;
+  padding: 8px 10px;
+  min-height: var(--touch-min);
   border-radius: var(--radius-md);
   cursor: pointer;
   text-align: left;
   width: 100%;
-  transition: background-color var(--transition-fast);
+  background-color: var(--color-bg-surface-elevated); /* White */
+  border: 1px solid var(--color-border-subtle);
+  transition: background-color var(--duration-fast) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out);
 }
 
 .search-result-item:hover,
 .search-result-item.highlighted {
   background-color: var(--color-bg-surface-hover);
+  border-color: var(--color-border-medium);
+}
+
+.search-result-item.selected {
+  background-color: var(--color-brand-subtle);
+  border-color: var(--color-brand-border);
 }
 
 .search-result-icon-box {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--radius-sm);
-  background-color: var(--color-bg-surface);
+  background-color: var(--color-bg-base);
   border: 1px solid var(--color-border-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-accent-primary);
+  color: var(--color-text-secondary);
   flex-shrink: 0;
+}
+
+.search-result-item.selected .search-result-icon-box {
+  background-color: var(--color-brand-primary);
+  border-color: var(--color-brand-primary);
+  color: #FFFFFF;
 }
 
 .search-result-info {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.search-result-header-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .search-result-title {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-primary);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary); /* Near-black #111111 */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  line-height: var(--leading-tight);
+}
+
+.search-result-category-badge {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-bg-base);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-subtle);
+  flex-shrink: 0;
 }
 
 .search-result-subtitle {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  margin-top: 2px;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  line-height: var(--leading-snug);
 }
 
 .search-empty-state {
   padding: 24px 16px;
   text-align: center;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background-color: var(--color-bg-surface-elevated);
+  border-radius: var(--radius-md);
+}
+
+.search-empty-hint {
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
 }

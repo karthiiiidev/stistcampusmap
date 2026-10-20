@@ -1,6 +1,12 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Search, X, MapPin, Building as BuildingIcon, ArrowUpRight } from 'lucide-react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { Search, X, MapPin, Building as BuildingIcon, ArrowUpRight, Compass } from 'lucide-react';
 import { Building, Destination } from '../types/campus';
+import {
+  searchWhitelist,
+  APPROVED_SEARCH_WHITELIST,
+  SearchResultItem,
+  ApprovedSearchItem,
+} from '../data/searchWhitelist';
 
 interface SearchBarProps {
   buildings: Building[];
@@ -8,6 +14,9 @@ interface SearchBarProps {
   onSelectItem: (item: Building | Destination) => void;
   selectedItem: Building | Destination | null;
 }
+
+// 4 curated quick-access chips drawn exclusively from the approved 14 whitelist
+const QUICK_ACCESS_IDS = ['campus-canteen', 'block-a', 'block-d', 'college-ground'];
 
 export const SearchBar: React.FC<SearchBarProps> = ({
   buildings,
@@ -21,69 +30,51 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Unified searchable dataset with parent building context
-  const allSearchableItems = useMemo(() => {
-    const list: Array<{
-      item: Building | Destination;
-      type: 'building' | 'destination';
-      category: string;
-      name: string;
-      aliases: string[];
-      parentBuilding?: Building;
-      floor?: string;
-      roomNumber?: string;
-    }> = [];
+  // Strict whitelist search results memoized
+  const filteredResults: SearchResultItem[] = useMemo(() => {
+    if (!query.trim()) return [];
+    return searchWhitelist(query, buildings, destinations);
+  }, [query, buildings, destinations]);
 
-    buildings.forEach((b) => {
-      list.push({
-        item: b,
-        type: 'building',
-        category: b.category || 'building',
-        name: b.name,
-        aliases: b.aliases || [],
-      });
-    });
-
-    destinations.forEach((d) => {
-      const parent = d.parentBuildingId
-        ? buildings.find((b) => b.id === d.parentBuildingId)
-        : undefined;
-
-      list.push({
-        item: d,
-        type: 'destination',
-        category: d.category || 'facility',
-        name: d.name,
-        aliases: d.aliases || [],
-        parentBuilding: parent,
-        floor: d.floor,
-        roomNumber: d.roomNumber,
-      });
-    });
-
-    return list;
+  // Quick access items resolved from approved whitelist
+  const quickAccessItems = useMemo(() => {
+    return QUICK_ACCESS_IDS.map((id) => {
+      const approved = APPROVED_SEARCH_WHITELIST.find((a) => a.id === id);
+      if (!approved) return null;
+      let record: Building | Destination | undefined;
+      if (approved.type === 'building') {
+        record = buildings.find((b) => b.id === id);
+      } else {
+        record = destinations.find((d) => d.id === id);
+      }
+      return record && approved ? { approved, record } : null;
+    }).filter(Boolean) as Array<{ approved: ApprovedSearchItem; record: Building | Destination }>;
   }, [buildings, destinations]);
 
-  // Filter items matching query
-  const filteredResults = useMemo(() => {
-    const cleanQuery = query.trim().toLowerCase();
-    if (!cleanQuery) return [];
+  // Selection handler
+  const handleSelect = useCallback(
+    (item: Building | Destination) => {
+      onSelectItem(item);
+      setQuery('');
+      setIsOpen(false);
+      setHighlightedIndex(-1);
+      inputRef.current?.blur();
+    },
+    [onSelectItem]
+  );
 
-    return allSearchableItems
-      .filter((entry) => {
-        if (entry.name.toLowerCase().includes(cleanQuery)) return true;
-        if (entry.aliases.some((a) => a.toLowerCase().includes(cleanQuery))) return true;
-        if (entry.parentBuilding && entry.parentBuilding.name.toLowerCase().includes(cleanQuery)) return true;
-        if (entry.item.description.toLowerCase().includes(cleanQuery)) return true;
-        return false;
-      })
-      .slice(0, 8);
-  }, [allSearchableItems, query]);
+  // Clear handler
+  const handleClear = useCallback(() => {
+    setQuery('');
+    setIsOpen(false);
+    setHighlightedIndex(-1);
+    inputRef.current?.focus();
+  }, []);
 
   // Keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!isOpen || filteredResults.length === 0) {
-      if (e.key === 'ArrowDown' && query.trim()) {
+    if (!isOpen) {
+      if ((e.key === 'ArrowDown' || e.key === 'Enter') && query.trim()) {
         setIsOpen(true);
       }
       return;
@@ -113,21 +104,6 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     }
   };
 
-  const handleSelect = (item: Building | Destination) => {
-    onSelectItem(item);
-    setQuery('');
-    setIsOpen(false);
-    setHighlightedIndex(-1);
-    inputRef.current?.blur();
-  };
-
-  const handleClear = () => {
-    setQuery('');
-    setIsOpen(false);
-    setHighlightedIndex(-1);
-    inputRef.current?.focus();
-  };
-
   // Close dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -144,6 +120,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const hasQuery = query.trim().length > 0;
+
   return (
     <div className="search-box-wrapper" role="search">
       {/* Brand Identity / Search Icon Badge */}
@@ -152,8 +130,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           src="/favicon.svg"
           alt="karthiiii.dev"
           className="search-brand-logo-img"
-          width="22"
-          height="22"
+          width="20"
+          height="20"
         />
       </div>
 
@@ -162,7 +140,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         type="search"
         id="campus-search-input"
         className="search-input-box"
-        placeholder="Search campus buildings, rooms, labs…"
+        placeholder="Search campus destinations"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -170,7 +148,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           setHighlightedIndex(-1);
         }}
         onFocus={() => {
-          if (query.trim()) setIsOpen(true);
+          setIsOpen(true);
         }}
         onKeyDown={handleKeyDown}
         aria-label="Search STIST campus destinations"
@@ -181,7 +159,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         spellCheck="false"
       />
 
-      {query ? (
+      {hasQuery ? (
         <button
           type="button"
           className="search-clear-btn"
@@ -198,7 +176,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       )}
 
       {/* Autocomplete Results Panel */}
-      {isOpen && query.trim().length > 0 && (
+      {isOpen && (
         <div
           ref={listRef}
           id="campus-search-results"
@@ -206,45 +184,26 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           role="listbox"
           aria-label="Search suggestions"
         >
-          {filteredResults.length === 0 ? (
-            <div className="search-empty-state">
-              <span>No locations found matching &ldquo;{query}&rdquo;</span>
-              <span className="search-empty-hint">Try searching for Main Block, Library, Canteen, or Swing and Bench</span>
-            </div>
-          ) : (
+          {/* State 1: Active query with matches */}
+          {hasQuery && filteredResults.length > 0 && (
             filteredResults.map((result, idx) => {
               const isHighlighted = idx === highlightedIndex;
               const isSelected = selectedItem?.id === result.item.id;
 
-              // Construct concise subtitle
-              let subtitle = '';
-              if (result.parentBuilding) {
-                subtitle = `Inside ${result.parentBuilding.name}`;
-                if (result.floor) subtitle += ` • ${result.floor}`;
-                if (result.roomNumber) subtitle += ` (${result.roomNumber})`;
-              } else if (result.type === 'building') {
-                subtitle = 'Campus Building';
-              } else {
-                subtitle = 'Outdoor Destination';
-              }
-
-              // Human-readable category label
-              const categoryLabel = result.type === 'building' ? 'BUILDING' : result.category.replace('_', ' ').toUpperCase();
-
               return (
                 <button
                   type="button"
-                  key={`${result.type}-${result.item.id}`}
+                  key={`${result.approvedItem.type}-${result.approvedItem.id}`}
                   className={`search-result-item ${
                     isHighlighted ? 'highlighted' : ''
                   } ${isSelected ? 'selected' : ''}`}
                   onClick={() => handleSelect(result.item)}
                   role="option"
                   aria-selected={isHighlighted}
-                  id={`search-result-${result.item.id}`}
+                  id={`search-result-${result.approvedItem.id}`}
                 >
                   <div className="search-result-icon-box" aria-hidden="true">
-                    {result.type === 'building' ? (
+                    {result.approvedItem.type === 'building' ? (
                       <BuildingIcon size={15} strokeWidth={2} />
                     ) : (
                       <MapPin size={15} strokeWidth={2} />
@@ -253,19 +212,72 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 
                   <div className="search-result-info">
                     <div className="search-result-header-row">
-                      <span className="search-result-title">{result.name}</span>
-                      <span className="search-result-category-badge">{categoryLabel}</span>
+                      <span className="search-result-title">
+                        {result.approvedItem.displayName}
+                      </span>
+                      <span className="search-result-category-badge">
+                        {result.approvedItem.categoryLabel}
+                      </span>
                     </div>
-                    <div className="search-result-subtitle">{subtitle}</div>
+                    <div className="search-result-subtitle">
+                      {result.approvedItem.subtitle}
+                    </div>
                   </div>
 
-                  <ArrowUpRight size={14} strokeWidth={2} style={{ opacity: 0.5, flexShrink: 0 }} />
+                  <ArrowUpRight
+                    size={14}
+                    strokeWidth={2}
+                    style={{ opacity: 0.5, flexShrink: 0 }}
+                    aria-hidden="true"
+                  />
                 </button>
               );
             })
+          )}
+
+          {/* State 2: Active query with NO matches */}
+          {hasQuery && filteredResults.length === 0 && (
+            <div className="search-empty-state">
+              <span className="search-empty-title">
+                No destinations found matching &ldquo;{query.trim()}&rdquo;
+              </span>
+              <span className="search-empty-hint">
+                Try searching for Canteen, Block A, College Ground, or Workshops
+              </span>
+            </div>
+          )}
+
+          {/* State 3: Empty query - compact quick access drawn exclusively from approved whitelist */}
+          {!hasQuery && (
+            <div className="search-quick-panel">
+              <div className="search-quick-header">
+                <Compass size={12} strokeWidth={2.2} />
+                <span>QUICK DESTINATIONS</span>
+              </div>
+              <div className="search-quick-chips">
+                {quickAccessItems.map(({ approved, record }) => (
+                  <button
+                    type="button"
+                    key={`quick-${approved.id}`}
+                    className="search-quick-chip"
+                    onClick={() => handleSelect(record)}
+                    id={`quick-chip-${approved.id}`}
+                  >
+                    {approved.type === 'building' ? (
+                      <BuildingIcon size={12} strokeWidth={2} />
+                    ) : (
+                      <MapPin size={12} strokeWidth={2} />
+                    )}
+                    <span>{approved.displayName}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
         </div>
       )}
     </div>
   );
 };
+
+export default SearchBar;

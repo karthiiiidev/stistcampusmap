@@ -149,9 +149,11 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       {/* Brand Identity / Search Icon Badge */}
       <div className="search-brand-badge" title="STIST Campus Navigation by karthiiii.dev">
         <img
-          src="/karthiiii-logo.jpg"
+          src="/favicon.svg"
           alt="karthiiii.dev"
           className="search-brand-logo-img"
+          width="22"
+          height="22"
         />
       </div>
 

@@ -223,6 +223,9 @@ export const App: React.FC = () => {
 
   return (
     <div className="app-container">
+      {/* ─── Visually-hidden primary heading for crawlers & screen readers ─── */}
+      <h1 className="sr-only">STIST Campus Map — St. Thomas Institute for Science and Technology, Thiruvananthapuram, Kerala</h1>
+
       {/* Status Toast Notification */}
       {toastMessage && (
         <div className="map-status-banner" role="alert">

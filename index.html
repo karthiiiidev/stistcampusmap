@@ -1,16 +1,116 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+
+    <!-- ─── Primary SEO ───────────────────────────────────────────── -->
+    <title>STIST Campus Map | St. Thomas Institute for Science and Technology</title>
+    <meta name="description" content="Explore the STIST Campus Map for St. Thomas Institute for Science and Technology in Thiruvananthapuram (Trivandrum), Kerala. Find campus buildings, labs, sports facilities, and destinations. Built by karthiiii.dev." />
+    <meta name="robots" content="index, follow" />
+    <meta name="google-site-verification" content="google9d462079d139ad9b" />
+    <link rel="canonical" href="https://stistcampusmap.vercel.app/" />
+
+    <!-- ─── Geographic & Institutional Context ───────────────────── -->
+    <meta name="keywords" content="STIST Campus Map, St. Thomas Institute for Science and Technology, STIST Trivandrum, STIST Thiruvananthapuram, STIST Kazhakootam, campus navigation Kerala, STIST map" />
+    <meta name="geo.region" content="IN-KL" />
+    <meta name="geo.placename" content="Kazhakootam, Thiruvananthapuram, Kerala, India" />
+    <meta name="geo.position" content="8.5937;76.8912" />
+    <meta name="ICBM" content="8.5937, 76.8912" />
+
+    <!-- ─── Brand & Appearance ───────────────────────────────────── -->
     <meta name="theme-color" content="#F5F2EA" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="description" content="Official interactive campus navigation and spatial directory for St. Thomas Institute for Science and Technology (STIST), Kazhakootam, Thiruvananthapuram, Kerala, India." />
-    <title>STIST Campus Map | St. Thomas Institute for Science and Technology</title>
+    <meta name="apple-mobile-web-app-title" content="STIST Campus Map" />
+    <meta name="application-name" content="STIST Campus Map" />
+    <meta name="author" content="karthiiii.dev" />
 
-    <!-- Google Fonts: Inter & Manrope -->
+    <!-- ─── Open Graph / Facebook ─────────────────────────────────── -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="STIST Campus Map" />
+    <meta property="og:title" content="STIST Campus Map | St. Thomas Institute for Science and Technology" />
+    <meta property="og:description" content="Interactive campus navigation for St. Thomas Institute for Science and Technology (STIST) in Thiruvananthapuram, Kerala. Search buildings, labs, sports facilities, and destinations. Built by karthiiii.dev." />
+    <meta property="og:url" content="https://stistcampusmap.vercel.app/" />
+    <meta property="og:image" content="https://stistcampusmap.vercel.app/og-preview.jpg" />
+    <meta property="og:image:alt" content="STIST Campus Map — interactive campus navigation for St. Thomas Institute for Science and Technology, Thiruvananthapuram" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_IN" />
+
+    <!-- ─── Twitter Card ──────────────────────────────────────────── -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="STIST Campus Map | St. Thomas Institute for Science and Technology" />
+    <meta name="twitter:description" content="Interactive campus navigation for STIST in Thiruvananthapuram, Kerala. Find buildings, labs, and destinations. Built by karthiiii.dev." />
+    <meta name="twitter:image" content="https://stistcampusmap.vercel.app/og-preview.jpg" />
+    <meta name="twitter:image:alt" content="STIST Campus Map — campus navigation for St. Thomas Institute for Science and Technology" />
+    <meta name="twitter:creator" content="@karthiiii_dev" />
+
+    <!-- ─── Favicon ───────────────────────────────────────────────── -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <!-- ─── Structured Data (JSON-LD) ────────────────────────────── -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://stistcampusmap.vercel.app/#website",
+          "url": "https://stistcampusmap.vercel.app/",
+          "name": "STIST Campus Map",
+          "description": "Interactive campus navigation web application for St. Thomas Institute for Science and Technology, Kazhakootam, Thiruvananthapuram, Kerala.",
+          "inLanguage": "en-IN",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+              "@type": "EntryPoint",
+              "urlTemplate": "https://stistcampusmap.vercel.app/?q={search_term_string}"
+            },
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://stistcampusmap.vercel.app/#app",
+          "name": "STIST Campus Map",
+          "url": "https://stistcampusmap.vercel.app/",
+          "description": "An independent, interactive campus-navigation web application for exploring buildings, labs, sports facilities, and student destinations at St. Thomas Institute for Science and Technology (STIST) in Kazhakootam, Thiruvananthapuram, Kerala, India.",
+          "applicationCategory": "MapApplication",
+          "operatingSystem": "Web",
+          "browserRequirements": "Requires a modern web browser with JavaScript enabled.",
+          "inLanguage": "en-IN",
+          "isAccessibleForFree": true,
+          "creator": {
+            "@type": "Person",
+            "name": "karthiiii.dev",
+            "url": "https://karthiiiidev.vercel.app"
+          },
+          "about": {
+            "@type": "EducationalOrganization",
+            "name": "St. Thomas Institute for Science and Technology",
+            "alternateName": ["STIST", "St. Thomas College Kazhakootam"],
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Kazhakootam",
+              "addressRegion": "Kerala",
+              "addressCountry": "IN",
+              "addressCity": "Thiruvananthapuram"
+            },
+            "geo": {
+              "@type": "GeoCoordinates",
+              "latitude": "8.5937",
+              "longitude": "76.8912"
+            }
+          },
+          "image": "https://stistcampusmap.vercel.app/og-preview.jpg"
+        }
+      ]
+    }
+    </script>
+
+    <!-- ─── Google Fonts: Inter & Manrope ─────────────────────────── -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -18,7 +118,7 @@
       rel="stylesheet"
     />
 
-    <!-- Leaflet CSS -->
+    <!-- ─── Leaflet CSS ────────────────────────────────────────────── -->
     <link
       rel="stylesheet"
       href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -27,6 +127,20 @@
     />
   </head>
   <body>
+    <!-- ─── Semantic page context visible to crawlers before JS hydration ─ -->
+    <noscript>
+      <div style="font-family: sans-serif; padding: 24px; max-width: 680px; margin: 0 auto; color: #111;">
+        <h1>STIST Campus Map</h1>
+        <p>
+          STIST Campus Map is an interactive campus-navigation web application for
+          <strong>St. Thomas Institute for Science and Technology (STIST)</strong> in
+          Kazhakootam, Thiruvananthapuram, Kerala, India. Enable JavaScript to use
+          the full interactive map experience.
+        </p>
+        <p>Built by <a href="https://karthiiiidev.vercel.app" rel="noopener noreferrer">karthiiii.dev</a>.</p>
+      </div>
+    </noscript>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

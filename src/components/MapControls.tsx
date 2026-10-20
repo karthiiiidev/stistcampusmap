@@ -25,7 +25,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
 }) => {
   return (
     <aside className="map-controls-group" aria-label="Map navigation controls">
-      {/* 1. Precision Segmented Layer Switcher */}
+      {/* 1. Compact Vertical Segmented Layer Switcher */}
       <div
         className="layer-switcher"
         role="group"
@@ -41,7 +41,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
           aria-pressed={activeLayer === 'satellite'}
           id="btn-layer-satellite"
         >
-          <Satellite size={14} strokeWidth={1.8} />
+          <Satellite size={13} strokeWidth={2} />
           <span>Satellite</span>
         </button>
         <button
@@ -53,13 +53,13 @@ export const MapControls: React.FC<MapControlsProps> = ({
           aria-pressed={activeLayer === 'dark'}
           id="btn-layer-dark"
         >
-          <Moon size={14} strokeWidth={1.8} />
+          <Moon size={13} strokeWidth={2} />
           <span>Dark</span>
         </button>
       </div>
 
-      {/* 2. Unified Cartographic Instrument Stack */}
-      <div className="control-instrument-stack" role="toolbar" aria-label="Map tool buttons">
+      {/* 2. Compact Vertical Instrument Stack (Compass, Zoom In, Zoom Out, GPS) */}
+      <div className="control-instrument-stack" role="toolbar" aria-label="Map navigation tools">
         {/* Recenter Campus */}
         <button
           type="button"
@@ -69,7 +69,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
           aria-label="Recenter map to STIST campus"
           id="btn-recenter-campus"
         >
-          <Compass size={18} strokeWidth={1.8} />
+          <Compass size={17} strokeWidth={1.9} />
         </button>
 
         <div className="instrument-divider" aria-hidden="true" />
@@ -83,7 +83,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
           aria-label="Zoom in"
           id="btn-zoom-in"
         >
-          <Plus size={18} strokeWidth={1.8} />
+          <Plus size={16} strokeWidth={2.2} />
         </button>
 
         <div className="instrument-divider" aria-hidden="true" />
@@ -97,7 +97,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
           aria-label="Zoom out"
           id="btn-zoom-out"
         >
-          <Minus size={18} strokeWidth={1.8} />
+          <Minus size={16} strokeWidth={2.2} />
         </button>
 
         <div className="instrument-divider" aria-hidden="true" />
@@ -113,9 +113,9 @@ export const MapControls: React.FC<MapControlsProps> = ({
           disabled={isLocating}
         >
           {isLocating ? (
-            <Loader2 size={18} className="spinner" strokeWidth={1.8} />
+            <Loader2 size={17} className="spinner" strokeWidth={2} />
           ) : (
-            <Crosshair size={18} strokeWidth={1.8} />
+            <Crosshair size={17} strokeWidth={1.9} />
           )}
         </button>
       </div>

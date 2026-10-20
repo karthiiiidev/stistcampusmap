@@ -1,53 +1,71 @@
 /* ─── Map Controls Precision Cluster (karthiiii.dev Theme) ───────── */
 .map-controls-group {
   position: absolute;
-  right: 14px;
-  bottom: calc(var(--safe-bottom) + 50px);
+  right: 12px;
+  bottom: calc(var(--safe-bottom) + 56px);
   z-index: var(--z-map-controls);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: var(--space-3);
+  gap: 6px;
   pointer-events: auto;
 }
 
 @media (min-width: 768px) {
   .map-controls-group {
-    right: 20px;
-    bottom: 54px;
+    right: 18px;
+    bottom: 58px;
+    gap: 8px;
   }
 }
 
-/* ─── Layer Selector Segmented Control ────────────────────────── */
+@media (max-width: 360px) {
+  .map-controls-group {
+    right: 8px;
+    bottom: calc(var(--safe-bottom) + 52px);
+    gap: 5px;
+  }
+}
+
+/* ─── Layer Selector Compact Vertical Segmented Control ─────────── */
 .layer-switcher {
   display: flex;
+  flex-direction: column;
+  width: 82px;
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--color-border-subtle);
   box-shadow: var(--shadow-md);
   background-color: var(--color-bg-surface); /* Warm Ivory #F5F2EA */
-  padding: 3px;
-  gap: 3px;
+  padding: 2.5px;
+  gap: 2.5px;
 }
 
 .layer-btn {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 6px 12px;
-  height: 32px;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 0 7px;
+  width: 100%;
+  height: 28px;
   background-color: transparent;
-  border: none;
-  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
   color: var(--color-text-secondary); /* Neutral #77736C */
-  font-size: var(--text-xs);
+  font-size: 11px;
   font-weight: var(--weight-medium);
   font-family: var(--font-sans);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-out),
-              color var(--duration-fast) var(--ease-out);
+              color var(--duration-fast) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out);
+  box-sizing: border-box;
+}
+
+.layer-btn svg {
+  flex-shrink: 0;
 }
 
 .layer-btn:hover {
@@ -55,18 +73,29 @@
   background-color: var(--color-bg-surface-hover);
 }
 
-.layer-btn.active {
-  background-color: var(--color-bg-surface-elevated); /* White */
-  color: var(--color-brand-primary); /* Brand Orange-Red */
-  font-weight: var(--weight-bold);
-  box-shadow: var(--shadow-xs);
-  border: 1px solid var(--color-border-subtle);
+.layer-btn:active {
+  background-color: var(--color-bg-surface-active);
 }
 
-/* ─── Vertical Instrument Stack (Recenter, Zoom, GPS) ────────── */
+.layer-btn:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: -1px;
+}
+
+.layer-btn.active {
+  background-color: var(--color-bg-surface-elevated); /* Crisp White */
+  color: var(--color-brand-primary); /* Brand Orange-Red #FF4A1F */
+  font-weight: var(--weight-bold);
+  box-shadow: var(--shadow-xs);
+  border-color: var(--color-border-subtle);
+}
+
+/* ─── Vertical Instrument Stack (Compass, Zoom, GPS) ────────── */
 .control-instrument-stack {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  width: 38px;
   background-color: var(--color-bg-surface); /* Warm Ivory #F5F2EA */
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
@@ -75,8 +104,8 @@
 }
 
 .instrument-btn {
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   background-color: transparent;
   border: none;
   color: var(--color-text-primary); /* Near-black #111111 */
@@ -84,6 +113,8 @@
   align-items: center;
   justify-content: center;
   position: relative;
+  cursor: pointer;
+  touch-action: manipulation;
   transition: background-color var(--duration-fast) var(--ease-out),
               color var(--duration-fast) var(--ease-out);
 }
@@ -97,10 +128,16 @@
   background-color: var(--color-bg-surface-active);
 }
 
+.instrument-btn:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: -2px;
+}
+
 .instrument-divider {
-  width: 100%;
+  width: 24px;
   height: 1px;
   background-color: var(--color-border-subtle);
+  margin: 0 auto;
 }
 
 /* Active GPS State */
@@ -110,13 +147,13 @@
 .instrument-btn.gps-watching::after {
   content: '';
   position: absolute;
-  top: 9px;
-  right: 9px;
-  width: 7px;
-  height: 7px;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background-color: var(--color-brand-primary);
-  box-shadow: 0 0 5px var(--color-brand-primary);
+  box-shadow: 0 0 4px var(--color-brand-primary);
 }
 
 /* ─── Walking Navigation HUD Card ────────────────────────────── */

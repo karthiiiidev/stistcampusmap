@@ -1,0 +1,243 @@
+/* ─── About Page — STIST Campus Map ─────────────────────────── */
+
+.about-page {
+  min-height: 100dvh;
+  background-color: var(--color-bg-base); /* Warm Ivory #F5F2EA */
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.about-container {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+@media (min-width: 640px) {
+  .about-container {
+    padding: 36px 32px 80px;
+  }
+}
+
+/* ─── Nav ─────────────────────────────────────────────────────── */
+.about-nav {
+  margin-bottom: 28px;
+}
+
+.about-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  padding: 6px 0;
+  transition: color var(--duration-fast) var(--ease-out);
+  border-radius: var(--radius-xs);
+}
+
+.about-back-link:hover {
+  color: var(--color-brand-primary);
+}
+
+.about-back-link:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+/* ─── Header ──────────────────────────────────────────────────── */
+.about-header {
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding-bottom: 32px;
+}
+
+.about-badge {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-brand-primary);
+  margin-bottom: 10px;
+}
+
+.about-title {
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: var(--weight-black);
+  color: var(--color-text-primary);
+  line-height: 1.15;
+  margin: 0 0 10px;
+  letter-spacing: -0.02em;
+}
+
+.about-subtitle {
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-snug);
+  margin: 0;
+}
+
+/* ─── Sections ────────────────────────────────────────────────── */
+.about-section {
+  margin-bottom: 40px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.about-section:last-of-type {
+  border-bottom: none;
+}
+
+.about-section-heading {
+  font-family: var(--font-sans);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+  margin: 0 0 16px;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+}
+
+.about-body {
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+  margin: 0 0 14px;
+}
+
+.about-body:last-child {
+  margin-bottom: 0;
+}
+
+.about-note {
+  font-style: italic;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  background-color: var(--color-bg-surface-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-top: 14px;
+}
+
+/* ─── Definition List ─────────────────────────────────────────── */
+.about-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+}
+
+.about-dl dt {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.about-dl dd {
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+/* ─── Lists ───────────────────────────────────────────────────── */
+.about-list,
+.about-location-list {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-snug);
+}
+
+.about-list li::marker,
+.about-location-list li::marker {
+  color: var(--color-brand-primary);
+}
+
+/* ─── FAQ ─────────────────────────────────────────────────────── */
+.about-faq {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+}
+
+.about-faq dt {
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  margin: 0;
+  padding: 16px 0 6px;
+  border-top: 1px solid var(--color-border-subtle);
+  line-height: var(--leading-snug);
+}
+
+.about-faq dt:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.about-faq dd {
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  color: var(--color-text-secondary);
+  margin: 0 0 4px;
+  padding-bottom: 14px;
+  line-height: var(--leading-relaxed);
+}
+
+/* ─── Links ───────────────────────────────────────────────────── */
+.about-link {
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.about-link:hover {
+  color: var(--color-brand-hover);
+}
+
+.about-link:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.about-link--brand {
+  font-weight: var(--weight-semibold);
+}
+
+/* ─── Footer ──────────────────────────────────────────────────── */
+.about-footer {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.about-footer-text {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-normal);
+  margin: 0;
+}

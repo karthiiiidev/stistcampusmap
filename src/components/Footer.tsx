@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 interface FooterProps {
   isSheetOpen?: boolean;
@@ -17,15 +18,24 @@ export const Footer: React.FC<FooterProps> = ({ isSheetOpen = false }) => {
       </div>
 
       <div className="footer-right-content">
-        <span className="footer-credit-text">
-          Built by{' '}
+        <Link
+          to="/about"
+          className="footer-about-link"
+          id="footer-about-link"
+          title="About STIST Campus Map"
+          aria-label="About STIST Campus Map"
+        >
+          About
+        </Link>
+        <span className="footer-credit-text" aria-label="Developer credit">
+          {' '}· Built by{' '}
           <a
             href="https://karthiiiidev.vercel.app"
             target="_blank"
             rel="noopener noreferrer"
             className="footer-developer-link"
             id="developer-portfolio-link"
-            title="Visit developer portfolio"
+            title="Visit karthiiii.dev developer portfolio"
           >
             karthiiii.dev
           </a>

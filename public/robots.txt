@@ -1,0 +1,36 @@
+# STIST Campus Map — robots.txt
+# https://stistcampusmap.vercel.app/
+
+# Allow all legitimate search engine crawlers
+User-agent: *
+Allow: /
+
+# Allow AI-assisted search crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+# Do not expose environment files, source configs, or private assets
+Disallow: /.env
+Disallow: /.env.local
+Disallow: /.env.example
+Disallow: /node_modules/
+Disallow: /dist/
+Disallow: /src/
+
+# Sitemap reference
+Sitemap: https://stistcampusmap.vercel.app/sitemap.xml

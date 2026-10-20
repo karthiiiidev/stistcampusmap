@@ -1,0 +1,51 @@
+# STIST Campus Map
+
+> An independent, interactive campus-navigation web application for St. Thomas Institute for Science and Technology (STIST) in Kazhakootam, Thiruvananthapuram, Kerala, India.
+
+## What is STIST Campus Map?
+
+STIST Campus Map is a browser-based campus navigation tool that lets students, staff, and visitors locate and navigate to buildings, labs, sports facilities, and campus destinations at STIST. It is an independent project and is not an official product of the institution.
+
+## Institution
+
+- **Full Name:** St. Thomas Institute for Science and Technology
+- **Abbreviation:** STIST
+- **Location:** Kazhakootam, Thiruvananthapuram (Trivandrum), Kerala, India
+- **Approximate coordinates:** 8.5937° N, 76.8912° E
+
+## Application Features
+
+- Interactive satellite and dark-mode map centered on the STIST campus
+- Searchable index of campus buildings and destinations
+- Campus buildings with verified GPS coordinates: Block A (Administrative Block), Block D (Department Block), Workshop Block
+- Outdoor destinations: Main Gate, College Ground, Basketball Court, Badminton Court, Canteen, Main Pond, Kuppi Veedu (Bottle House), Staff Parking, Student Parking, General Parking, Casting Yard, Swing and Bench
+- Indoor rooms (navigate to parent building): Principal's Room, College Office, Examination Cell, CSE Department, CSE Laboratories, HOD Room (CSE), Faculty Rooms, Classrooms
+- Locations awaiting field survey: Central Library, First-Year Department, CSE Cafeteria, Vending Machine
+- Walking-path navigation using a surveyed pedestrian graph (A*/Dijkstra)
+- Live GPS location using the browser Geolocation API (user-initiated only)
+- Campus Main Gate as a test origin for off-campus users
+- Fallback Google Maps deep link when GPS permission is denied
+
+## Technology
+
+- React 18, Vite 6, TypeScript, Leaflet
+- Map providers: Esri World Imagery (satellite), CARTO Dark Matter (dark mode)
+- Deployed on Vercel
+
+## Developer
+
+- **Developer:** karthiiii.dev
+- **Portfolio:** https://karthiiiidev.vercel.app
+- **Application URL:** https://stistcampusmap.vercel.app/
+
+## Limitations
+
+- Not an official STIST application
+- Indoor room GPS coordinates are not mapped individually; navigation resolves to the parent building entrance
+- Some destinations are awaiting precise field survey coordinates
+- Walking directions depend on the surveyed pedestrian path graph and may not cover all routes
+
+## Pages
+
+- [Homepage / Interactive Map](https://stistcampusmap.vercel.app/)
+- [About STIST Campus Map](https://stistcampusmap.vercel.app/about)

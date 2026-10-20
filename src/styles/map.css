@@ -4,9 +4,11 @@
   width: 100vw;
   height: 100vh;
   height: 100dvh;
-  position: relative;
+  position: fixed;
+  inset: 0;
   background-color: var(--color-bg-base);
   overflow: hidden;
+  user-select: none;
 }
 
 .map-wrapper {

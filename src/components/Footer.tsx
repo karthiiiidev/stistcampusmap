@@ -30,7 +30,7 @@ export const Footer: React.FC<FooterProps> = ({ isSheetOpen = false }) => {
         <span className="footer-credit-text" aria-label="Developer credit">
           {' '}· Built by{' '}
           <a
-            href="https://karthiiiidev.vercel.app"
+            href="https://karthiiiidev.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
             className="footer-developer-link"

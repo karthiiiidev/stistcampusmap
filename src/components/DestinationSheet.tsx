@@ -3,7 +3,6 @@ import {
   X,
   Navigation,
   ChevronRight,
-  ArrowUpRight,
 } from 'lucide-react';
 import { Building, Destination } from '../types/campus';
 
@@ -92,35 +91,6 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
       <div className="sheet-scroll-content">
         {item.description && (
           <p className="sheet-description">{item.description}</p>
-        )}
-
-        {/* Child Destinations inside this building */}
-        {isBuilding && childDestinations.length > 0 && (
-          <div className="children-section">
-            <div className="children-header">
-              <span>Rooms & Facilities ({childDestinations.length})</span>
-            </div>
-            <div className="children-list">
-              {childDestinations.map((child) => (
-                <button
-                  type="button"
-                  key={child.id}
-                  className="child-dest-item"
-                  onClick={() => onSelectChildDestination(child)}
-                  id={`btn-child-dest-${child.id}`}
-                >
-                  <div className="child-dest-left">
-                    <span className="child-dest-name">{child.name}</span>
-                    <span className="child-dest-sub">
-                      {child.floor ? `${child.floor}` : 'Indoor Room'}
-                      {child.roomNumber ? ` • ${child.roomNumber}` : ''}
-                    </span>
-                  </div>
-                  <ArrowUpRight size={14} strokeWidth={1.8} style={{ color: 'var(--color-text-muted)', flexShrink: 0 }} />
-                </button>
-              ))}
-            </div>
-          </div>
         )}
       </div>
 

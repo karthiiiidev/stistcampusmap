@@ -1,8 +1,65 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import '../styles/about.css';
 
 export const AboutPage: React.FC = () => {
+  useEffect(() => {
+    document.title = 'About STIST Campus Map | Built by karthiiii.dev';
+
+    // Set About-page specific meta description
+    let metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute(
+        'content',
+        'Learn about STIST Campus Map, a campus navigation project for St. Thomas Institute for Science and Technology, built by karthiiii.dev.'
+      );
+    }
+
+    // Update canonical URL
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) {
+      canonical.setAttribute('href', 'https://stistcampusmap.vercel.app/about');
+    }
+
+    // Update OG metadata
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', 'About STIST Campus Map | Built by karthiiii.dev');
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute('content', 'Learn about STIST Campus Map, a campus navigation project for St. Thomas Institute for Science and Technology, built by karthiiii.dev.');
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute('content', 'https://stistcampusmap.vercel.app/about');
+
+    // Update Twitter metadata
+    const twTitle = document.querySelector('meta[name="twitter:title"]');
+    if (twTitle) twTitle.setAttribute('content', 'About STIST Campus Map | Built by karthiiii.dev');
+    const twDesc = document.querySelector('meta[name="twitter:description"]');
+    if (twDesc) twDesc.setAttribute('content', 'Learn about STIST Campus Map, a campus navigation project for St. Thomas Institute for Science and Technology, built by karthiiii.dev.');
+
+    return () => {
+      // Restore homepage metadata on unmount
+      document.title = 'STIST Campus Map | St. Thomas Institute for Science and Technology';
+      if (metaDesc) {
+        metaDesc.setAttribute(
+          'content',
+          'Explore the STIST Campus Map for St. Thomas Institute for Science and Technology in Kazhakootam, Thiruvananthapuram, Kerala. Find campus locations and navigate the campus.'
+        );
+      }
+      if (canonical) {
+        canonical.setAttribute('href', 'https://stistcampusmap.vercel.app/');
+      }
+      const ogTitleEl = document.querySelector('meta[property="og:title"]');
+      if (ogTitleEl) ogTitleEl.setAttribute('content', 'STIST Campus Map | St. Thomas Institute for Science and Technology');
+      const ogDescEl = document.querySelector('meta[property="og:description"]');
+      if (ogDescEl) ogDescEl.setAttribute('content', 'Explore the STIST Campus Map for St. Thomas Institute for Science and Technology in Kazhakootam, Thiruvananthapuram, Kerala. Find campus locations and navigate the campus.');
+      const ogUrlEl = document.querySelector('meta[property="og:url"]');
+      if (ogUrlEl) ogUrlEl.setAttribute('content', 'https://stistcampusmap.vercel.app/');
+      const twTitleEl = document.querySelector('meta[name="twitter:title"]');
+      if (twTitleEl) twTitleEl.setAttribute('content', 'STIST Campus Map | St. Thomas Institute for Science and Technology');
+      const twDescEl = document.querySelector('meta[name="twitter:description"]');
+      if (twDescEl) twDescEl.setAttribute('content', 'Explore the STIST Campus Map for St. Thomas Institute for Science and Technology in Kazhakootam, Thiruvananthapuram, Kerala. Find campus locations and navigate the campus.');
+    };
+  }, []);
+
   return (
     <main className="about-page" id="about-stist-campus-map">
       <div className="about-container">
@@ -32,8 +89,8 @@ export const AboutPage: React.FC = () => {
             STIST Campus Map is an independent, interactive web application for exploring the campus of{' '}
             <strong>St.&nbsp;Thomas Institute for Science and Technology (STIST)</strong> in{' '}
             Kazhakootam, Thiruvananthapuram (Trivandrum), Kerala, India. It provides a searchable
-            directory of campus buildings, labs, sports facilities, and student destinations, along
-            with map-based walking navigation. It is not an official product of the institution.
+            directory of campus buildings and outdoor destinations, along with map-based walking
+            navigation. It is not an official product of the institution.
           </p>
         </section>
 
@@ -56,8 +113,7 @@ export const AboutPage: React.FC = () => {
           <ul className="about-list">
             <li>
               <strong>Search a destination:</strong> Tap the search bar at the top of the map and
-              type a building name, department, room, or facility. Select a result to pan the map
-              to that location.
+              type a building name or destination. Select a result to pan the map to that location.
             </li>
             <li>
               <strong>View location details:</strong> Select any marker on the map or a search
@@ -87,16 +143,16 @@ export const AboutPage: React.FC = () => {
           </ul>
         </section>
 
-        {/* Mapped locations */}
+        {/* Mapped locations — clean list without room/facility sublists */}
         <section className="about-section" aria-labelledby="locations-heading">
           <h2 id="locations-heading" className="about-section-heading">Campus Locations Covered</h2>
           <p className="about-body">
-            The following locations have verified GPS coordinates and appear as markers on the map:
+            The following locations appear as markers on the map:
           </p>
           <ul className="about-location-list">
-            <li>Block A — Administrative Block (Principal's Room, College Office, Examination Cell)</li>
-            <li>Block D — Department Block (CSE Department, CSE Labs, HOD Room, Faculty Rooms, Classrooms)</li>
-            <li>Workshop Block</li>
+            <li>Block A</li>
+            <li>Block D</li>
+            <li>Workshops</li>
             <li>Main Gate</li>
             <li>College Ground</li>
             <li>Basketball Court</li>
@@ -110,12 +166,6 @@ export const AboutPage: React.FC = () => {
             <li>Casting Yard</li>
             <li>Swing and Bench</li>
           </ul>
-          <p className="about-body about-note">
-            The following locations are searchable but their precise GPS coordinates are pending
-            field survey: Central Library, First-Year Department, CSE Cafeteria, and Vending Machine.
-            Navigation for indoor rooms (such as the Principal's Room or CSE Department) routes to
-            the entrance of the parent building.
-          </p>
         </section>
 
         {/* FAQ — GEO optimized */}
@@ -125,11 +175,11 @@ export const AboutPage: React.FC = () => {
             <dt>Which institution does STIST Campus Map cover?</dt>
             <dd>St.&nbsp;Thomas Institute for Science and Technology (STIST), located at Kazhakootam in Thiruvananthapuram, Kerala, India.</dd>
 
-            <dt>How do I find a specific building or room?</dt>
-            <dd>Use the search bar at the top of the map. Type any building name, department, room number, or destination alias. Results appear instantly as you type.</dd>
+            <dt>How do I find a specific building?</dt>
+            <dd>Use the search bar at the top of the map. Type any building name or destination alias. Results appear instantly as you type.</dd>
 
             <dt>Does the app provide GPS-based walking directions?</dt>
-            <dd>Yes — for destinations with verified coordinates. The app uses a surveyed pedestrian path graph. It does not fabricate routes through buildings or across unmapped terrain. For destinations that are awaiting survey coordinates, navigation routes to the nearest verified location.</dd>
+            <dd>Yes — for destinations with verified coordinates. The app uses a surveyed pedestrian path graph. It does not fabricate routes through buildings or across unmapped terrain.</dd>
 
             <dt>Does the app store my GPS location?</dt>
             <dd>No. Location data is used only within your browser session to show your position on the map and calculate directions. No location history is transmitted or stored.</dd>
@@ -141,7 +191,7 @@ export const AboutPage: React.FC = () => {
             <dd>
               The application was designed and developed by{' '}
               <a
-                href="https://karthiiiidev.vercel.app"
+                href="https://karthiiiidev.vercel.app/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="about-link"
@@ -155,9 +205,9 @@ export const AboutPage: React.FC = () => {
         {/* Developer credit */}
         <footer className="about-footer" role="contentinfo">
           <p className="about-footer-text">
-            STIST Campus Map is built by{' '}
+            Built by{' '}
             <a
-              href="https://karthiiiidev.vercel.app"
+              href="https://karthiiiidev.vercel.app/"
               target="_blank"
               rel="noopener noreferrer"
               className="about-link about-link--brand"

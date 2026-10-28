@@ -5,6 +5,7 @@ import {
   WalkingGraph,
   NavigationResult,
   WalkingNode,
+  WalkingEdge,
 } from '../types/campus';
 import {
   calculateHaversineDistance,
@@ -281,17 +282,49 @@ export function calculateNavigationRoute(
     };
   }
 
-  // 8. Reconstruct full polyline
+  // 8. Reconstruct full polyline (including intermediate curve geometry)
   const nodeLookup = new Map<number, WalkingNode>();
   graph.nodes.forEach((n) => nodeLookup.set(n.id, n));
 
+  const edgeMap = new Map<string, WalkingEdge>();
+  for (const edge of graph.edges) {
+    edgeMap.set(`${edge.fromNodeId}->${edge.toNodeId}`, edge);
+    edgeMap.set(`${edge.toNodeId}->${edge.fromNodeId}`, edge);
+  }
+
   const polylineCoords: Coordinates[] = [startCoords];
-  for (const id of pathResult.pathNodeIds) {
-    const node = nodeLookup.get(id);
-    if (node) {
-      polylineCoords.push({ lat: node.lat, lng: node.lng });
+  const nodeIds = pathResult.pathNodeIds;
+
+  if (nodeIds.length > 0) {
+    const firstNode = nodeLookup.get(nodeIds[0]);
+    if (firstNode) {
+      polylineCoords.push({ lat: firstNode.lat, lng: firstNode.lng });
+    }
+
+    for (let i = 0; i < nodeIds.length - 1; i++) {
+      const u = nodeIds[i];
+      const v = nodeIds[i + 1];
+      const edge = edgeMap.get(`${u}->${v}`);
+
+      if (edge && edge.pathCoordinates && edge.pathCoordinates.length > 0) {
+        if (edge.fromNodeId === u && edge.toNodeId === v) {
+          for (const pt of edge.pathCoordinates) {
+            polylineCoords.push(pt);
+          }
+        } else {
+          for (let p = edge.pathCoordinates.length - 1; p >= 0; p--) {
+            polylineCoords.push(edge.pathCoordinates[p]);
+          }
+        }
+      }
+
+      const nextNode = nodeLookup.get(v);
+      if (nextNode) {
+        polylineCoords.push({ lat: nextNode.lat, lng: nextNode.lng });
+      }
     }
   }
+
   polylineCoords.push(effectiveTargetCoords);
 
   const totalDist =

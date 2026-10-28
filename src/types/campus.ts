@@ -64,6 +64,7 @@ export interface WalkingEdge {
   distanceMeters: number;
   verifiedWalkable: boolean;
   accessibilityNotes?: string;
+  pathCoordinates?: Coordinates[];
 }
 
 export interface WalkingGraph {
